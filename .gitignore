@@ -1,0 +1,20 @@
+# Séances générées (audio, transcriptions, copies des supports, notes) : restent en local
+cours/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Fichiers temporaires Office
+~$*
+
+# Réglages personnels (lien du planning NetYParéo…)
+config.local.yaml
+
+# Raccourci Windows (chemin propre à ce PC)
+*.lnk
+
+# Choix faits dans les Paramètres d'Amphi
+reglages.yaml

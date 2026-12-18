@@ -1,0 +1,99 @@
+# Configuration de notes-auto
+# Les chemins relatifs sont résolus par rapport au dossier de ce fichier.
+
+# Dossiers racines où chercher les supports de cours (dans l'ordre).
+#  - le OneDrive de ton école, où arrivent les fichiers Teams une fois synchronisés
+#    (Teams > équipe > Fichiers > « Ajouter un raccourci à OneDrive » ou « Synchroniser ») ;
+#  - ton propre dossier de cours, où tu ranges déjà des supports téléchargés.
+# Les racines qui n'existent pas sont ignorées.
+racines:
+  - ".."   # le dossier qui contient Amphi ; ajoute les tiens dans config.local.yaml
+
+# Où ranger les séances : <output_root>/<matière>/<date>/
+output_root: "cours"
+
+# Emploi du temps (NetYParéo, ADE, Google Agenda…) : le lien iCal est personnel, il se met dans config.local.yaml
+# (fichier non versionné) :
+#   planning:
+#     ical_url: "https://…"
+# Avec le planning, la matière et la date d'un enregistrement sont trouvées automatiquement.
+
+# Table de correspondance matière -> codes UE du planning -> dossier(s) des supports.
+#   clé      : identifiant court utilisé en ligne de commande (pas d'espace)
+#   nom      : nom affiché dans les notes et les index
+#   codes    : codes ou mots du cours tels qu'ils apparaissent dans l'emploi du temps
+#   dossiers : chemins des dossiers de supports, relatifs à chaque racine (ou absolus).
+#              Une fois l'équipe Teams synchronisée, ajoute son dossier ici, par exemple
+#              "Licence - Anglais - Documents/General".
+#   langue   : langue parlée pendant le cours (code Whisper : fr, en...)
+# Les matières se mettent dans config.local.yaml (modèle : config.local.exemple.yaml).
+matieres: {}
+
+# Recherche automatique des supports d'une séance :
+# fichiers PDF/PPTX/DOCX ajoutés ou modifiés entre (date - jours_avant) et (date + jours_apres).
+supports:
+  extensions: [".pdf", ".pptx", ".docx"]
+  jours_avant: 7
+  jours_apres: 3
+  # Au-delà de ce nombre de candidats, la liste t'est toujours proposée.
+  max_auto: 2
+
+# Enregistrement avec le micro du PC (bouton « Écouter le cours » dans Amphi).
+enregistrement:
+  # Si Amphi est ouvert quand un cours du planning commence, il lance l'enregistrement après
+  # un compte à rebours de 30 s (annulable), s'arrête à la fin du cours et fait les notes.
+  auto: true
+
+whisper:
+  # Moteur : "whisper" (précis, utilise le vocabulaire des slides) ou "parakeet" (≈ 6× plus rapide,
+  # suit le cours en direct ; le modèle de rédaction corrige les termes avec les slides).
+  # Se règle aussi dans Amphi : ⚙ Paramètres.
+  moteur: "parakeet"
+  nombres_en_chiffres: true   # Parakeet écrit « deux mille vingt » : remis en « 2020 »
+  # tiny, base, small, medium, large-v3 : plus gros = plus précis mais plus lent.
+  # large-v3 sur CPU : compter environ 1 à 2 h de calcul pour 1 h de cours (PC à laisser tourner).
+  # Pour aller plus vite au prix de la qualité : "large-v3-turbo" ou "medium".
+  modele: "large-v3-turbo"
+  device: "cpu"          # "cpu" ou "cuda"
+  compute_type: "int8"   # int8 conseillé sur CPU
+  beam_size: 5
+  # Nombre max de termes techniques passés à Whisper (initial_prompt + hotwords)
+  max_termes: 40
+  # Transcription en direct pendant l'écoute dans Amphi : à la fin du cours il ne reste
+  # plus que la rédaction des notes. Modèle plus rapide pour suivre le rythme du cours.
+  # (Une séance peut être retranscrite avec « modele » via regenerer … --retranscrire.)
+  direct: true
+  modele_direct: "large-v3-turbo"
+
+ollama:
+  url: "http://127.0.0.1:11434"
+  # gemma4:e2b : rapide, tient dans 8 Go de RAM. Avec 16 Go ou plus, un modèle plus gros écrit mieux.
+  modele: "gemma4:e2b"
+  num_ctx: 8192
+  temperature: 0.2
+  # Taille max (en caractères) de texte envoyé par appel ; à baisser si le modèle tronque.
+  budget_caracteres: 9000
+  # Attente max sans aucune nouvelle d'Ollama (une réponse lente mais qui avance ne coupe pas).
+  timeout_s: 1800
+
+# Notion : chaque séance est aussi envoyée dans une base Notion (une fiche par cours).
+# La clé et la page se mettent dans config.local.yaml (voir README). Mettre actif: false pour couper.
+notion:
+  actif: true
+
+# Audio des séances : le WAV d'enregistrement (≈ 115 Mo/h) est compressé en Opus
+# (≈ 11 Mo/h) une fois les notes faites. compression: "aucune" pour garder le WAV.
+audio:
+  compression: "opus"
+  debit_opus: 24000
+
+# Image et lien Wikipédia pour les personnes, œuvres et organismes cités en cours.
+# Seuls les noms cités sont envoyés à Wikipédia.
+images:
+  actif: true
+
+# Range dans le dossier de la matière les fichiers de cours posés en vrac (désactivé par défaut).
+#   surveiller  : dossiers dont les fichiers sont rangés (pas leurs sous-dossiers)
+#   destination : dossier qui contient un dossier par matière
+rangement:
+  actif: false

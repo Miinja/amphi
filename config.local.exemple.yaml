@@ -1,0 +1,33 @@
+# Tes réglages personnels. L'installateur copie ce fichier en « config.local.yaml »,
+# qui reste sur ton PC (il n'est jamais envoyé sur GitHub).
+
+# Tes matières : une par bloc. Remplace ces exemples par les tiennes.
+#   nom      : affiché dans les notes
+#   codes    : code ou mot du cours, tel qu'il apparaît dans ton emploi du temps
+#   dossiers : où sont les supports du prof (PDF, PowerPoint, Word)
+matieres:
+  reseaux:
+    nom: "Réseaux"
+    codes: ["INF101"]
+    dossiers: ["Réseaux"]
+    vocabulaire: ["modèle OSI", "adresse MAC", "VLAN"]   # facultatif : termes souvent mal transcrits
+  anglais:
+    nom: "Anglais"
+    codes: ["Anglais"]
+    dossiers: ["Anglais"]
+    langue: "en"          # langue parlée pendant le cours (fr par défaut)
+
+# Où chercher les dossiers ci-dessus, par exemple ton OneDrive où arrivent les fichiers Teams :
+# racines:
+#   - "~/OneDrive - MON ECOLE"
+#   - "~/Documents/Cours"
+
+# Emploi du temps (facultatif) : lien iCal de NetYParéo, ADE, Google Agenda…
+# Avec lui, Amphi reconnaît le cours tout seul et peut lancer l'enregistrement.
+# planning:
+#   ical_url: "https://…"
+
+# Notion (facultatif) : voir docs/details.md
+# notion:
+#   token: "ntn_…"
+#   page: "https://www.notion.so/…"

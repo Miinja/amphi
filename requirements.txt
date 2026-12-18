@@ -1,0 +1,13 @@
+faster-whisper>=1.1
+av<16   # PyAV 16+ casse faster-whisper 1.2
+pymupdf>=1.24
+python-pptx>=1.0
+python-docx>=1.1
+pyyaml>=6
+requests>=2.31
+tzdata   # fuseaux horaires pour le planning (Windows)
+tkinterdnd2   # glisser-déposer dans la fenêtre Amphi
+sounddevice   # enregistrement micro
+pillow
+onnx-asr[hub]>=0.12   # transcription Parakeet (moteur rapide)
+text2num   # nombres en chiffres pour Parakeet
