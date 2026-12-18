@@ -146,6 +146,13 @@ def produire(conf: Config, m: Matiere, dossier: Path, meta: dict, retranscrire: 
 
 def _produire(conf: Config, m: Matiere, dossier: Path, meta: dict, retranscrire: bool = False) -> Path:
     signal("supports", fichiers=[s["nom"] for s in meta["supports"]])
+    # langue parlée : choisie pour ce cours (--langue), sinon celle déjà utilisée pour la séance, sinon la matière
+    langue = getattr(conf, "langue_forcee", None) or meta.get("langue") or m.langue
+    meta["langue"] = langue
+    from . import i18n
+    langue_notes = langue if langue in i18n.LANGUES else i18n.langue()
+    i18n.notes(langue_notes)
+    generation.ancrage(langue_notes == langue)
     sections = charger_sections(dossier, meta["supports"])
     avec_support = any(len(s.texte) >= 20 for s in sections)
 
@@ -153,10 +160,10 @@ def _produire(conf: Config, m: Matiere, dossier: Path, meta: dict, retranscrire:
     tjson = dossier / "transcription.json"
     if retranscrire or not tjson.exists():
         termes_ = termes.extraire_termes(sections, int(conf.whisper["max_termes"])) if sections else []
-        prompt = termes.prompt_whisper(termes_, m.nom, [s.titre for s in sections][:8], m.langue) if sections else None
+        prompt = termes.prompt_whisper(termes_, m.nom, [s.titre for s in sections][:8], langue) if sections else None
         if termes_:
             print(f"Termes transmis à Whisper : {', '.join(termes_[:15])}{'…' if len(termes_) > 15 else ''}")
-        transcription.transcrire(dossier / "audio" / meta["audio"], tjson, m.langue, conf.whisper, prompt, termes_)
+        transcription.transcrire(dossier / "audio" / meta["audio"], tjson, langue, conf.whisper, prompt, termes_)
     else:
         print("Transcription existante réutilisée (--retranscrire pour la refaire).")
         signal("transcription", pct=1.0, pos=0, duree=0, reste=0, texte="(transcription existante réutilisée)")
@@ -190,7 +197,7 @@ def _produire(conf: Config, m: Matiere, dossier: Path, meta: dict, retranscrire:
     signal("alignement", parties=len(parties))
 
     # 3. Insistances (sans LLM : horodatages exacts), hors bavardages
-    ins = [i for i in insistance.detecter(segs, m.langue)
+    ins = [i for i in insistance.detecter(segs, langue)
            if not any(f.debut <= (i.t if i.t >= 0 else i.debut) <= f.fin for f in hors_cours)]
     print(f"Passages où le prof insiste : {len(ins)}")
     signal("insistances", n=len(ins))
@@ -394,7 +401,7 @@ def reprendre_direct(conf: Config, audio: Path, dossier: Path):
                     f.unlink(missing_ok=True)
                 return
             d["segments"] = refaire_douteux(d["segments"], decode_audio(str(audio), sampling_rate=TAUX),
-                                            conf.whisper)
+                                            conf.whisper, d.get("langue", "fr"))
         d["audio"] = audio.name
         d.pop("pos", None)
         d.pop("complet", None)

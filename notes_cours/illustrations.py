@@ -88,7 +88,9 @@ class Chercheur:
     @staticmethod
     def _label(fiche: dict) -> str:
         labels = fiche.get("labels", {})
-        return next((labels[k]["value"] for k in ("fr", "mul", "en") if k in labels), "")
+        from .i18n import langue_notes
+        ordre = ("en", "mul", "fr") if langue_notes() == "en" else ("fr", "mul", "en")
+        return next((labels[k]["value"] for k in ordre if k in labels), "")
 
     @staticmethod
     def _notoriete(fiche: dict) -> int:
@@ -96,8 +98,9 @@ class Chercheur:
 
     @staticmethod
     def _page(fiche: dict) -> str:
+        from .i18n import langue_notes
         liens = fiche.get("sitelinks", {})
-        for k in ("frwiki", "enwiki"):
+        for k in (("enwiki", "frwiki") if langue_notes() == "en" else ("frwiki", "enwiki")):
             if liens.get(k, {}).get("url"):
                 return liens[k]["url"]
         return f"https://www.wikidata.org/wiki/{fiche.get('id', '')}"

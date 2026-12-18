@@ -16,14 +16,28 @@ from dataclasses import dataclass, field
 from .alignement import Partie
 from .insistance import Insistance
 from . import prompts
+from .i18n import langue_notes, tn
 from .llm import Ollama
 from .progression import signal
-from .texte import couverture, hms, jetons, sans_accents
+from .texte import couverture as _couverture, hms, jetons, sans_accents
 
 SEUIL_ANCRAGE = 0.6        # part minimale des mots d'une phrase présents dans la source
 SEUIL_QUESTION = 0.5
 SEUIL_DANS_SUPPORT = 0.45  # en dessous : l'idée n'est pas dans le support
 MAX_INSISTANCES = 25
+_ancrage = True
+
+
+def ancrage(actif: bool):
+    """Notes écrites dans une autre langue que le cours : leurs mots ne peuvent pas se retrouver dans
+    l'audio, la vérification phrase par phrase est alors coupée."""
+    global _ancrage
+    _ancrage = actif
+
+
+def couverture(affirmation: str, source) -> float:
+    return _couverture(affirmation, source) if _ancrage else 1.0
+
 MAX_QUESTIONS = 12
 
 TEXTE = {"type": "string"}
@@ -38,9 +52,10 @@ CHAMPS = {
     "noms_cites": {"type": "array", "items": {"type": "object", "required": ["nom", "type"], "properties": {
         "nom": TEXTE, "type": {"type": "string", "enum": ["personne", "autre"]}}}},
 }
-NOMS_CITES = ("les noms propres CÉLÈBRES cités comme exemple ou référence : artiste, inventeur, scientifique, œuvre, "
+def consigne_noms_cites() -> str:
+    return (tn("les noms propres CÉLÈBRES cités comme exemple ou référence : artiste, inventeur, scientifique, œuvre, "
               "monument, invention, entreprise, organisme connu (nom complet, type « personne » ou « autre »). Ni le "
-              "prof, ni des élèves, ni des prénoms seuls, ni des mots courants. Liste vide s'il n'y en a pas")
+              "prof, ni des élèves, ni des prénoms seuls, ni des mots courants. Liste vide s'il n'y en a pas"))
 
 
 def schema(**champs) -> dict:
@@ -101,7 +116,7 @@ def decouper(lignes: list[tuple[float, str]], budget: int) -> list[list[tuple[fl
 
 
 def tronquer(texte: str, n: int) -> str:
-    return texte if len(texte) <= n else texte[:n].rsplit(" ", 1)[0] + " […]"
+    return texte if len(texte) <= n else texte[:n].rsplit(" ", 1)[0] + tn(" […]")
 
 
 def propre(x) -> str:
@@ -140,9 +155,14 @@ _AUTEUR = re.compile(
     r"(?:que |qu'|sur le fait que |:)?\s*", re.I)
 
 
+_AUTEUR_EN = re.compile(
+    r"^(?:the )?(?:teacher|professor|lecturer|instructor|class)\b[^,:]{0,12}?\s"
+    r"(?:explains|says|states|notes|mentions|points out|stresses|emphasizes|presents|shows)\s*(?:that |:)?\s*", re.I)
+
+
 def sans_auteur(phrase: str) -> str:
     """« Le professeur explique que X » → « X » : dans ses notes, un étudiant écrit X."""
-    p = _AUTEUR.sub("", phrase).strip()
+    p = _AUTEUR_EN.sub("", _AUTEUR.sub("", phrase)).strip()
     return p[:1].upper() + p[1:] if p else phrase
 
 
@@ -213,7 +233,7 @@ def generer_partie(llm: Ollama, partie: Partie, budget: int, jetons_support_tota
         titres = list(dict.fromkeys(s.titre.strip() for s in partie.sections if s.titre.strip()))
         if titres:
             plus = f" (+{len(titres) - 8})" if len(titres) > 8 else ""
-            np_.resume_support = "Non commenté à l'oral. Slides : " + " · ".join(titres[:8]) + plus + "."
+            np_.resume_support = tn("Non commenté à l'oral. Slides : ") + " · ".join(titres[:8]) + plus + "."
         return np_
 
     # Le support n'est envoyé en entier qu'avec le 1er bloc d'oral ; pour les suivants, ses titres
@@ -227,7 +247,7 @@ def generer_partie(llm: Ollama, partie: Partie, budget: int, jetons_support_tota
         j_oral = set(jetons(oral))
         taches, champs = [], {}
         if k == 0 and not avec_support:
-            taches.append('"titre" : le sujet de cette partie, en 2 à 7 mots')
+            taches.append(tn('"titre" : le sujet de cette partie, en 2 à 7 mots'))
             champs["titre"] = TEXTE
         if k == 0 and avec_support:
             taches.append(f'"resume_support" : {prompts.get("resume_support")}')
@@ -237,20 +257,19 @@ def generer_partie(llm: Ollama, partie: Partie, budget: int, jetons_support_tota
             f'"notes" : {prompts.get("apports_oral" if avec_support else "apports_oral_sans_support")}',
             f'"exemples" : {prompts.get("exemples")}',
             f'"questions" : {prompts.get("questions")}',
-            f'"noms_cites" : {NOMS_CITES}',
+            f'"noms_cites" : {consigne_noms_cites()}',
         ]
         champs.update(CHAMPS)
         consigne = (
-            (f"MATIÈRE : {matiere}. Les mots bizarres de la transcription sont souvent des termes de cette "
-             "matière mal entendus : écris le bon terme si tu le reconnais, sinon laisse le passage de côté.\n\n"
+            (tn('MATIÈRE : {0}. Les mots bizarres de la transcription sont souvent des termes de cette matière mal entendus : écris le bon terme si tu le reconnais, sinon laisse le passage de côté.\n\n', matiere)
              if matiere else "")
-            + (f"TERMES DE LA MATIÈRE, à reconnaître même déformés : {', '.join(vocabulaire)}.\n\n" if vocabulaire else "")
-            + (f"SUPPORT DU PROF (slides/pages) :\n{support}\n\n" if support and k == 0 else "")
-            + (f"TITRES DES SLIDES DE CETTE PARTIE (support déjà résumé) :\n{titres_support}\n\n"
+            + (tn('TERMES DE LA MATIÈRE, à reconnaître même déformés : {0}.\n\n', ', '.join(vocabulaire)) if vocabulaire else "")
+            + (tn('SUPPORT DU PROF (slides/pages) :\n{0}\n\n', support) if support and k == 0 else "")
+            + (tn('TITRES DES SLIDES DE CETTE PARTIE (support déjà résumé) :\n{0}\n\n', titres_support)
                if support and k > 0 else "")
-            + f"CE QUE LE PROF A DIT À L'ORAL (transcription horodatée) :\n{oral}\n\n"
-            + ("" if avec_support else "Il n'y a pas de support écrit pour ce cours.\n")
-            + "Écris tes notes de cette partie, en JSON :\n- " + " ;\n- ".join(taches) + "."
+            + tn("CE QUE LE PROF A DIT À L'ORAL (transcription horodatée) :\n{0}\n\n", oral)
+            + ("" if avec_support else tn("Il n'y a pas de support écrit pour ce cours.\n"))
+            + tn("Écris tes notes de cette partie, en JSON :\n- ") + " ;\n- ".join(taches) + "."
         )
         rep = llm.json(prompts.systeme(), consigne, schema=schema(**champs))
 
@@ -291,10 +310,7 @@ def reformuler_insistances(llm: Ollama, ins: list[Insistance]) -> list[Insistanc
     for k, i in enumerate(ins, 1):
         signal("insistance", i=k, n=len(ins))
         rep = llm.json(prompts.systeme(),
-                       f"PHRASE OÙ LE PROF INSISTE :\n« {tronquer(i.cible, 600)} »\n\n"
-                       f"CONTEXTE AUTOUR (transcription) :\n{tronquer(i.extrait, 1500)}\n\n"
-                       f"{prompts.get('insistance')} "
-                       'JSON attendu : {"a_retenir": "..."}', schema=schema(a_retenir=TEXTE))
+                       tn('PHRASE OÙ LE PROF INSISTE :\n« {0} »\n\nCONTEXTE AUTOUR (transcription) :\n{1}\n\n{2} JSON attendu : {{"a_retenir": "..."}}', tronquer(i.cible, 600), tronquer(i.extrait, 1500), prompts.get('insistance')), schema=schema(a_retenir=TEXTE))
         r = sans_auteur(propre(rep.get("a_retenir", "")))
         # une phrase du prof recopiée telle quelle (« je vais prendre… ») n'est pas une notion à retenir
         if len(r) > 220 or re.search(r"\b(je|j'|tu|moi)\b", r, re.I):
@@ -309,7 +325,7 @@ def reformuler_insistances(llm: Ollama, ins: list[Insistance]) -> list[Insistanc
                        len(ji & set(jetons(g.resume))) / len(ji | set(jetons(g.resume))) > 0.6), None)
         if double:
             double.raisons += [r for r in i.raisons if r not in double.raisons]
-            double.raisons.append(f"redit à {hms(i.t if i.t >= 0 else i.debut)}")
+            double.raisons.append(tn('redit à {0}', hms(i.t if i.t >= 0 else i.debut)))
             double.force += i.force
         else:
             garde.append(i)
@@ -349,8 +365,7 @@ def synthese(llm: Ollama, notes: list[NotesPartie]) -> list[str]:
         f"- {n.titre} : " + " ".join([f"{t} = {d}." for t, d in n.definitions[:3]] + [p.texte for p in n.oral[:6]])
         + (f" (support : {n.resume_support})" if n.resume_support else "") for n in traitees)
     matiere = tronquer(matiere, 8000)
-    rep = llm.json(prompts.systeme(), f"TES NOTES DU COURS :\n{matiere}\n\n{prompts.get('synthese')} "
-                                      'JSON attendu : {"essentiel": ["..."]}', schema=schema(essentiel=LISTE))
+    rep = llm.json(prompts.systeme(), tn('TES NOTES DU COURS :\n{0}\n\n{1} JSON attendu : {{"essentiel": ["..."]}}', matiere, prompts.get('synthese')), schema=schema(essentiel=LISTE))
     lignes = [sans_auteur(x) for x in liste_str(rep.get("essentiel"))]
     return dedoublonner(ancrer(lignes, set(jetons(matiere)), SEUIL_ANCRAGE))[:8]
 
@@ -367,18 +382,17 @@ def rendre(meta: dict, notes: list[NotesPartie], insistances: list[Insistance], 
     if meta.get("cours"):
         c = meta["cours"]
         infos.append(f"{c['titre']} · {c['horaire']}" + (f" · {c['salle']}" if c.get("salle") else ""))
-    infos.append("Supports : " + (", ".join(f"`{s['nom']}`" for s in meta["supports"]) or
-                                  "aucun pour l'instant (notes faites à partir de l'oral)"))
-    infos.append(f"Audio : `{meta['audio']}` ({hms(meta['duree'])}) · notes faites par Amphi le "
-                 f"{dt.datetime.now():%d/%m/%Y} ({meta['whisper']}, {meta['llm']})")
+    infos.append(tn("Supports : ") + (", ".join(f"`{s['nom']}`" for s in meta["supports"]) or
+                                  tn("aucun pour l'instant (notes faites à partir de l'oral)")))
+    infos.append(tn('Audio : `{0}` ({1}) · notes faites par Amphi le {2:%d/%m/%Y} ({3}, {4})', meta['audio'], hms(meta['duree']), dt.datetime.now(), meta['whisper'], meta['llm']))
     L += ["> " + "  \n> ".join(infos), ""]
 
     if essentiel:
-        L += ["## L'essentiel", ""] + [f"- {x}" for x in essentiel] + [""]
+        L += [tn("## L'essentiel"), ""] + [f"- {x}" for x in essentiel] + [""]
 
     insistances = [i for i in insistances if i.resume]  # sans reformulation fiable : pas affiché
     if insistances:
-        L += ["## ⚠️ Le prof a insisté", ""]
+        L += [tn("## ⚠️ Le prof a insisté"), ""]
         L += [f"- {i.resume} `{hms(i.t if i.t >= 0 else i.debut)}`" for i in insistances] + [""]
 
     L += ["## Notes", ""]
@@ -389,23 +403,23 @@ def rendre(meta: dict, notes: list[NotesPartie], insistances: list[Insistance], 
             s0, s1 = n.partie.sections[0], n.partie.sections[-1]
             refs = ", ".join(sorted({s.source for s in n.partie.sections}))
             pages = f"{s0.numero}–{s1.numero}" if len(n.partie.sections) > 1 else f"{s0.numero}"
-            L += [f"**Slides** _({refs}, p. {pages})_ : {n.resume_support or 'voir le support'}", ""]
+            L += [f"**Slides** _({refs}, p. {pages})_ : {n.resume_support or tn('voir le support')}", ""]
         if n.definitions:
             L += [f"- **{t}** : {d}" for t, d in n.definitions] + [""]
         if n.oral:
             # 🆕 : dit à l'oral, absent des slides
             L += [f"- {p.texte}" + ("" if p.dans_support or not avec_support else " 🆕") for p in n.oral] + [""]
         if n.exemples:
-            L += [f"- **Ex.** {x}" for x in n.exemples] + [""]
+            L += [f"- **{tn('Ex.')}** {x}" for x in n.exemples] + [""]
         for im in n.images:
             legende = im.legende.replace("[", "(").replace("]", ")")
             if im.image:
                 L += [f"![{legende}]({lien_sur(im.image)})", ""]
-            L += [f"{legende} · [en savoir plus]({lien_sur(im.page)})" + (f" · {im.credit}" if im.credit else ""), ""]
+            L += [tn('{0} · [en savoir plus]({1})', legende, lien_sur(im.page)) + (f" · {im.credit}" if im.credit else ""), ""]
 
     qs = dedoublonner([q for n in notes for q in n.questions])
     if len(qs) > MAX_QUESTIONS:  # réparties sur tout le cours
         qs = [qs[k * len(qs) // MAX_QUESTIONS] for k in range(MAX_QUESTIONS)]
     if qs:
-        L += ["## Pour réviser", ""] + [f"{k}. {q}" for k, q in enumerate(qs, 1)] + [""]
+        L += [tn("## Pour réviser"), ""] + [f"{k}. {q}" for k, q in enumerate(qs, 1)] + [""]
     return "\n".join(L)

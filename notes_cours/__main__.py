@@ -21,6 +21,7 @@ def main(argv=None):
     ap.add_argument("--evenements", action="store_true", help=argparse.SUPPRESS)  # utilisé par la fenêtre Amphi
     ap.add_argument("--rapide", action="store_true",
                     help="transcrire avec le modèle rapide (whisper.modele_direct, large-v3-turbo)")
+    ap.add_argument("--langue", help="langue parlée pendant le cours (fr, en, es…), au lieu de celle de la matière")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     n = sub.add_parser("nouvelle", help="traiter un nouvel enregistrement",
@@ -72,6 +73,8 @@ def main(argv=None):
             print("@@EVT " + json.dumps({"etape": etape, **donnees}, ensure_ascii=False, default=str), flush=True)
         ecouter(emettre)
     conf = Config(a.config)
+    if a.langue:
+        conf.langue_forcee = a.langue
     if a.rapide:
         conf.whisper["modele"] = conf.whisper["modele_direct"]
     from . import seance  # import tardif : démarrage rapide pour --help

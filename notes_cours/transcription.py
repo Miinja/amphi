@@ -106,7 +106,7 @@ def transcrire(audio: Path, sortie_json: Path, langue: str, conf_whisper: dict,
             del son
             gc.collect()
             return transcrire(audio, sortie_json, langue, avec_whisper(conf_whisper), *vocab)
-        res = pk.refaire_douteux(res, son, conf_whisper)
+        res = pk.refaire_douteux(res, son, conf_whisper, langue)
     donnees = {
         "audio": audio.name,
         "duree": duree,

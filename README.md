@@ -1,69 +1,110 @@
-# Amphi 🦉
+<div align="center">
 
-Amphi écoute ton cours et rédige tes notes, en s'appuyant sur le support du prof (PDF, PowerPoint ou Word).
+# 🦉 Amphi
 
-Tu obtiens l'essentiel du cours, les définitions, les exemples du prof, les points sur lesquels il a
-insisté et des questions pour réviser. Quand le prof cite un artiste, un inventeur ou un projet connu,
-une image et un lien Wikipédia sont ajoutés.
+**Record your class, get clean study notes. Runs entirely on your PC.**
 
-L'enregistrement et la rédaction restent sur ton PC : pas d'abonnement, pas de compte à créer.
+[![Release](https://img.shields.io/github/v/release/Miinja/amphi)](https://github.com/Miinja/amphi/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Windows](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6)
 
-## Il te faut
+English · [Français](README.fr.md)
 
-- Windows 10 ou 11
-- 8 Go de RAM
-- environ 15 Go de libre sur le disque
+</div>
 
-## Installer
+Amphi listens to your class through your laptop's microphone (or takes a recording you already have),
+matches it with the teacher's slides, and writes notes the way a student would: key takeaways,
+definitions, the teacher's examples, what they insisted on, and review questions.
 
-1. Télécharge **[AmphiInstaller.cmd](https://github.com/Miinja/amphi/releases/latest/download/AmphiInstaller.cmd)**
-   (dernière version, aussi dans [Releases](https://github.com/Miinja/amphi/releases/latest)).
-2. Double-clique dessus. Si Windows affiche « Windows a protégé votre ordinateur » :
-   **Informations complémentaires** → **Exécuter quand même**.
-3. Il installe tout seul ce qui manque : Amphi (dans `Documents\Amphi`), Python, Ollama, le modèle de
-   rédaction et les bibliothèques. Pas besoin d'être administrateur. Compte 15 à 45 minutes.
-4. Un fichier s'ouvre à la fin : remplace les matières d'exemple par les tiennes et enregistre.
+## Features
 
-Le raccourci **Amphi** est maintenant sur ton Bureau. Pour mettre Amphi à jour, relance
-`AmphiInstaller.cmd` : tes notes et tes réglages sont gardés.
+- **Live transcription** while you record, so notes are ready minutes after class ends
+- **Uses the teacher's slides** (PDF, PowerPoint, Word) to fix misheard terms and mark what was only said out loud
+- **Student-style notes**: definitions, examples, key points with timestamps, review questions
+- **Images for what's cited**: when the teacher mentions an artist, inventor or famous project, the notes show one of their works with a Wikipedia link
+- **Recognizes your classes** from your timetable (iCal) and can start recording on its own
+- **Any class language**: French, English, Spanish, German… set per subject or per recording
+- **Private by default**: audio, transcripts and notes stay on your PC. No account, no subscription
+- English and French interface
 
-## Utiliser
+## Requirements
 
-- **Pendant le cours** : clique sur **Écouter le cours**. Amphi enregistre avec le micro du PC et
-  transcrit en même temps. À la fin, il rédige les notes.
-- **Avec un enregistrement** : glisse le fichier audio dans la fenêtre, choisis la matière et le support
-  du prof, puis clique sur **Lancer**.
-- **Le prof a déposé son support après le cours ?** Clique sur **Support…** à côté de la séance : les notes
-  sont refaites avec.
-
-Les notes sont rangées dans `Documents\Amphi\cours`, par matière et par date. Au premier cours, Amphi télécharge
-aussi le modèle de transcription : lance-le une première fois avec une bonne connexion.
-
-Demande l'accord du prof avant d'enregistrer. Et relis tes notes : la transcription se trompe parfois,
-surtout si tu es loin du micro.
-
-## Options
-
-Tout se règle dans **⚙ Paramètres** : modèles, style des notes, images, envoi vers Notion.
-
-| Si tu veux… | Fais ça |
+| | |
 |---|---|
-| que le cours soit reconnu tout seul | mets le lien iCal de ton emploi du temps dans `config.local.yaml` |
-| tes notes dans Notion | suis [ces étapes](docs/details.md#notion-partage-avec-la-classe) |
-| que les termes du cours soient bien écrits | ajoute-les dans `vocabulaire`, sous la matière, dans `config.local.yaml` |
-| de meilleures notes (16 Go de RAM ou plus) | choisis un modèle plus gros dans **Paramètres → Rédaction** |
+| OS | Windows 10 or 11 |
+| RAM | 8 GB minimum (16 GB for bigger, better models) |
+| Disk | about 15 GB free |
+| Internet | for the first install only (models are downloaded once) |
 
-Tes réglages personnels restent dans `config.local.yaml`. Ne partage pas ce fichier : il peut contenir
-le lien de ton emploi du temps et ta clé Notion.
+## Install
 
-## Un problème ?
+1. Download **[AmphiInstaller.cmd](https://github.com/Miinja/amphi/releases/latest/download/AmphiInstaller.cmd)** from the [latest release](https://github.com/Miinja/amphi/releases/latest).
+2. Double-click it. If Windows shows *“Windows protected your PC”*, click **More info → Run anyway**.
+3. Wait 15–45 minutes. The installer downloads Amphi into `Documents\Amphi` and adds what's missing:
+   Python, [Ollama](https://ollama.com), the writing model and the transcription libraries.
+   No administrator rights needed.
 
-- **Ça rame** : ferme le navigateur et les jeux pendant la rédaction.
-- **Le traitement s'est arrêté** : clique sur **Refaire**, il reprend où il en était.
-- **Autre chose** : ouvre une [issue](../../issues) avec le message d'erreur.
+An **Amphi** shortcut appears on your desktop. To update, run `AmphiInstaller.cmd` again: your notes and settings are kept.
 
-Le fonctionnement complet et les commandes sont dans [docs/details.md](docs/details.md).
+## Usage
 
-## Licence
+1. Open Amphi, then **⚙ Settings → Subjects** and add your subjects (name, timetable code, slides folder, class language).
+2. In class, click **Listen to the class**. When it ends, click **Stop and write the notes**.
+3. Already have a recording? Drop the audio file in the window, check the subject, class language and slides, then click **Start**.
 
-[MIT](LICENSE) : tu peux utiliser, modifier et partager Amphi librement, en gardant la mention de licence.
+Notes are saved in `Documents\Amphi\cours\<subject>\<date>\notes.md`, in the language of the class.
+If the teacher posts the slides later, click **Slides…** next to the class to redo the notes with them.
+
+> Ask your teacher before recording a class, and proofread your notes: automatic transcription makes mistakes.
+
+## Settings
+
+Everything is set in **⚙ Settings**, no config file to edit:
+
+| Tab | What you set |
+|---|---|
+| **Subjects** | your subjects, their timetable codes, slides folders, vocabulary and class language |
+| **Transcription** | engine (Parakeet: fast · Whisper: more accurate), default class language |
+| **Writing** | the local model (Ollama) and its options |
+| **Integrations** | timetable iCal link, Notion, Wikipedia images |
+| **Options** | app language, auto recording, audio compression |
+| **Instructions** | what the writing model is asked to write |
+
+### Integrations
+
+| | |
+|---|---|
+| 📅 **Timetable (iCal)** | NetYParéo, ADE, Google Calendar, Outlook… Amphi recognizes the class and can record automatically |
+| 📝 **Notion** | each class becomes a page in a Notion database ([setup](docs/details.md#notion-partage-avec-la-classe)) |
+| 🖼️ **Wikipedia** | images and links for people and works mentioned in class |
+
+## How it works
+
+```
+microphone / audio file ─▶ transcription (Parakeet or Whisper)
+                               │
+teacher's slides ─────────▶ alignment slide ↔ speech ─▶ key points detection
+                               │
+                               ▼
+                      notes by a local LLM (Ollama, Gemma 4) ─▶ notes.md ─▶ Notion
+```
+
+Every sentence the model writes is checked against the audio and the slides; sentences whose
+keywords can't be found are dropped.
+
+## Privacy
+
+Recording, transcription and writing all run locally. Only these leave your PC, and only if you turn them on:
+your notes (to Notion) and the names cited in class (to Wikipedia, for images).
+
+## Troubleshooting
+
+- **It's slow**: close your browser and games while notes are being written.
+- **Processing stopped**: click **Redo** on the class, it resumes where it left off.
+- **Something else**: [open an issue](https://github.com/Miinja/amphi/issues) with the error message.
+
+More details (command line, every option) in [docs/details.md](docs/details.md) (in French).
+
+## License
+
+[MIT](LICENSE)

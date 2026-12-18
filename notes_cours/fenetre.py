@@ -26,6 +26,7 @@ from tkinter import filedialog, messagebox
 from tkinter import font as tkfont
 
 from .config import RACINE_OUTIL, Config
+from .i18n import t
 from . import lisse
 from .mascotte import Bande
 from .texte import hms
@@ -62,27 +63,27 @@ ETAPE_DE = {"supports": "supports", "modele": "modele", "transcription": "transc
             "insistance": "points", "synthese": "synthese", "notion": "notion"}
 
 ETAPES = [
-    ("supports", "Supports de cours"),
-    ("modele", "Modèle de transcription"),
-    ("transcription", "Transcription de l'audio"),
-    ("alignement", "Alignement sur le support"),
-    ("insistances", "Repérage des insistances"),
-    ("llm", "Réveil du rédacteur (LLM)"),
-    ("notes", "Rédaction des notes"),
-    ("points", "Points importants"),
-    ("synthese", "Synthèse finale"),
-    ("notion", "Envoi sur Notion"),
+    ("supports", t("Supports de cours")),
+    ("modele", t("Modèle de transcription")),
+    ("transcription", t("Transcription de l'audio")),
+    ("alignement", t("Alignement sur le support")),
+    ("insistances", t("Repérage des insistances")),
+    ("llm", t("Réveil du rédacteur (LLM)")),
+    ("notes", t("Rédaction des notes")),
+    ("points", t("Points importants")),
+    ("synthese", t("Synthèse finale")),
+    ("notion", t("Envoi sur Notion")),
 ]
 
 ASTUCES = [
-    "Tu peux réduire la fenêtre : le hibou continue de bosser.",
-    "Le PC ne se mettra pas en veille tant que le traitement tourne.",
-    "Ferme les jeux et le navigateur : le rédacteur a besoin de RAM.",
-    "Si le prof dépose le support plus tard : « Refaire » sur la séance.",
-    "Les horodatages des points importants renvoient au moment exact de l'audio.",
-    "🆕 dans les notes : dit seulement à l'oral, absent du support.",
-    "Chaque phrase des notes est vérifiée : ses mots-clés doivent figurer dans l'audio ou le support.",
-    "L'audio et la transcription restent sur ton PC. Seules les notes partent sur Notion.",
+    t("Tu peux réduire la fenêtre : le hibou continue de bosser."),
+    t("Le PC ne se mettra pas en veille tant que le traitement tourne."),
+    t("Ferme les jeux et le navigateur : le rédacteur a besoin de RAM."),
+    t("Si le prof dépose le support plus tard : « Refaire » sur la séance."),
+    t("Les horodatages des points importants renvoient au moment exact de l'audio."),
+    t("🆕 dans les notes : dit seulement à l'oral, absent du support."),
+    t("Chaque phrase des notes est vérifiée : ses mots-clés doivent figurer dans l'audio ou le support."),
+    t("L'audio et la transcription restent sur ton PC. Seules les notes partent sur Notion."),
 ]
 
 ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
@@ -325,8 +326,8 @@ class Decompte(Retenu):
         if not self.cours:
             return
         reste = (self.cours.fin - dt.datetime.now()).total_seconds()
-        messages = [(0.25, "Un quart du cours déjà !"), (0.5, "Mi-temps ! On tient le bon bout."),
-                    (0.75, "Trois quarts, la fin approche.")]
+        messages = [(0.25, t("Un quart du cours déjà !")), (0.5, t("Mi-temps ! On tient le bon bout.")),
+                    (0.75, t("Trois quarts, la fin approche."))]
         for seuil, txt in messages:
             if p >= seuil and seuil not in self.jalons:
                 self.jalons.add(seuil)
@@ -334,7 +335,7 @@ class Decompte(Retenu):
                     self.bande.dire(txt, 5)
         if 0 < reste <= 600 and "10min" not in self.jalons:
             self.jalons.add("10min")
-            self.bande.dire("Plus que 10 minutes !", 5)
+            self.bande.dire(t("Plus que 10 minutes !"), 5)
             for a in self.bande.amis:
                 a.emote("★")
 
@@ -368,7 +369,7 @@ class Decompte(Retenu):
             grand = hms(reste) if reste >= 3600 else f"{int(reste) // 60:02d}:{int(reste) % 60:02d}"
             petit = "restantes" if reste > 0 else "cours fini"
         else:
-            grand, petit = hms(self.duree()), "enregistré"
+            grand, petit = hms(self.duree()), t("enregistré")
         self._el("text", cx, cy - 6, text=grand, fill=TEXTE, font=(TITRE, 26 if len(grand) > 5 else 30, "bold"))
         self._el("text", cx, cy + 26, text=petit, fill=DISCRET, font=(POLICE, 10))
 
@@ -382,11 +383,11 @@ class Decompte(Retenu):
         if self.cours:
             c = self.cours
             self._el("text", x0, 68, anchor="w", fill=DISCRET, font=(POLICE, 10),
-                             text=f"{c.debut:%H:%M} → {c.fin:%H:%M}   ·   {round(self.progression() * 100)} % du cours")
+                             text=t('{0:%H:%M} → {1:%H:%M}   ·   {2} % du cours', c.debut, c.fin, round(self.progression() * 100)))
             self._frise(x0, w - 24, 140, c)
         else:
             self._el("text", x0, 68, anchor="w", fill=DISCRET, font=(POLICE, 10),
-                             text="Enregistrement libre : l'anneau fait un tour par heure.")
+                             text=t("Enregistrement libre : l'anneau fait un tour par heure."))
             self._frise(x0, w - 24, 140, None)
         self._fin()
 
@@ -471,7 +472,7 @@ class Amphi(Base):
         self.sol = tk.Canvas(self, height=200, bg=FOND, highlightthickness=0)
         self.sol.pack(fill="x", side="bottom", before=self.zone)
         self.hibou = Bande(self.sol, sol=186, accent=ACCENT)  # le hibou et ses amis
-        self.hibou.dire("Salut ! Donne-moi un enregistrement de cours.", 6)
+        self.hibou.dire(t("Salut ! Donne-moi un enregistrement de cours."), 6)
 
         if DND_FILES:
             self.drop_target_register(DND_FILES)
@@ -547,7 +548,7 @@ class Amphi(Base):
 
         def annuler():
             fermer()
-            self.hibou.dire("OK, pas d'enregistrement pour ce cours.")
+            self.hibou.dire(t("OK, pas d'enregistrement pour ce cours."))
 
         def go():
             fermer()
@@ -559,13 +560,13 @@ class Amphi(Base):
             if reste["s"] <= 0:
                 go()
                 return
-            lbl.config(text=f"{c.code} commence · enregistrement dans {reste['s']} s")
+            lbl.config(text=t('{0} commence · enregistrement dans {1} s', c.code, reste['s']))
             reste["s"] -= 1
             self.after(1000, tick)
 
-        Bouton(b, "Pas cette fois", annuler, petit=True).pack(side="right", padx=(6, 12))
-        Bouton(b, "Maintenant", go, petit=True).pack(side="right")
-        self.hibou.dire(f"{c.code} commence, je prépare mes oreilles.", 8)
+        Bouton(b, t("Pas cette fois"), annuler, petit=True).pack(side="right", padx=(6, 12))
+        Bouton(b, t("Maintenant"), go, petit=True).pack(side="right")
+        self.hibou.dire(t('{0} commence, je prépare mes oreilles.', c.code), 8)
         tick()
 
     def ecoute(self, cours=None):
@@ -577,8 +578,7 @@ class Amphi(Base):
         try:
             self.enreg.demarrer(chemin)
         except Exception as e:
-            messagebox.showerror("Amphi", f"Impossible d'utiliser le micro :\n{e}\n\nVérifie Paramètres Windows > "
-                                          "Confidentialité > Microphone (autoriser les applications de bureau).")
+            messagebox.showerror("Amphi", t("Impossible d'utiliser le micro :\n{0}\n\nVérifie Paramètres Windows > Confidentialité > Microphone (autoriser les applications de bureau).", e))
             return
         garder_eveille(True)
         self.cours_ecoute = cours
@@ -647,21 +647,21 @@ class Amphi(Base):
         if not et:
             return ""
         if self.occupe() and et not in ("fini", "erreur"):
-            return "Transcription en direct en pause pendant la rédaction de l'autre cours"
+            return t("Transcription en direct en pause pendant la rédaction de l'autre cours")
         if et == "demarrage" or et == "modele":
-            return "Préparation de la transcription en direct…" + (
-                "" if i.get("cache", True) else " (1er usage : téléchargement du modèle)")
+            return t("Préparation de la transcription en direct…") + (
+                "" if i.get("cache", True) else t(" (1er usage : téléchargement du modèle)"))
         if et == "pret":
-            return "Transcription en direct prête : elle démarre après 30 s de cours"
+            return t("Transcription en direct prête : elle démarre après 30 s de cours")
         if et == "texte":
             retard = i.get("retard") or 0
-            r = "à jour" if retard < 60 else f"{duree_txt(retard)} de retard"
+            r = t("à jour") if retard < 60 else t('{0} de retard', duree_txt(retard))
             texte = (i.get("texte") or "").strip()
             if len(texte) > 240:  # derniers mots, coupés au début d'un mot
                 texte = "… " + texte[-240:].split(" ", 1)[-1]
-            return f"Transcrit en direct jusqu'à {hms(i.get('pos') or 0)} ({r})\n« {texte} »"
+            return t("Transcrit en direct jusqu'à {0} ({1})\n« {2} »", hms(i.get('pos') or 0), r, texte)
         if et == "erreur":
-            return "Transcription en direct arrêtée : elle sera faite après le cours"
+            return t("Transcription en direct arrêtée : elle sera faite après le cours")
         return ""
 
     def _apres_direct(self, suite):
@@ -671,10 +671,10 @@ class Amphi(Base):
             return suite()
         self.vider()
         self.ecran = "attente_direct"
-        self.titre("Encore un instant…", "Je transcris les dernières minutes du cours avant de rédiger.")
+        self.titre(t("Encore un instant…"), t("Je transcris les dernières minutes du cours avant de rédiger."))
         lbl = tk.Label(self.zone, text="", bg=FOND, fg=TEXTE, font=(POLICE, 11), justify="left", wraplength=760)
         lbl.pack(anchor="w", pady=10)
-        self.hibou.changer("ecrit", "Je termine la transcription.")
+        self.hibou.changer("ecrit", t("Je termine la transcription."))
 
         def attendre():
             if not lbl.winfo_exists():
@@ -702,7 +702,7 @@ class Amphi(Base):
         cadre = tk.Frame(support, bg=CARTE2, cursor="hand2")
         lbl = tk.Label(cadre, text="", bg=CARTE2, fg=TEXTE, font=(POLICE, 10), cursor="hand2")
         lbl.pack(side="left", padx=12, pady=8)
-        voir = tk.Label(cadre, text="voir →", bg=CARTE2, fg=ACCENT2, font=(POLICE, 10, "bold"), cursor="hand2")
+        voir = tk.Label(cadre, text=t("voir →"), bg=CARTE2, fg=ACCENT2, font=(POLICE, 10, "bold"), cursor="hand2")
         voir.pack(side="right", padx=12)
         dans_ecoute = self.ecran == "ecoute"
         aller = self.ecran_traitement if dans_ecoute else self.ecran_ecoute
@@ -720,9 +720,9 @@ class Amphi(Base):
                     cadre.pack(fill="x", pady=(0, 10))
                 if dans_ecoute:
                     et = dict(ETAPES).get(self.etape_active or "", "démarrage")
-                    lbl.config(text=f"Notes de « {self.nom_traitement} » en cours : {et.lower()}")
+                    lbl.config(text=t('Notes de « {0} » en cours : {1}', self.nom_traitement, et.lower()))
                 else:
-                    lbl.config(text=f"●  Enregistrement en cours : {hms(self.enreg.duree)}")
+                    lbl.config(text=t('●  Enregistrement en cours : {0}', hms(self.enreg.duree)))
             self.after(500, maj)
         maj()
 
@@ -734,13 +734,13 @@ class Amphi(Base):
         self.vider()
         self.ecran = "ecoute"
         self._lien_autre(self.zone)
-        self.titre("J'écoute", cours.titre if cours else "Enregistrement libre")
+        self.titre(t("J'écoute"), cours.titre if cours else t("Enregistrement libre"))
         chrono = Decompte(self.zone, cours, lambda: self.enreg.duree, self.hibou)
         chrono.pack(fill="x")
         # transcription en direct : juste sous le compte à rebours, toujours visible
         carte_direct = carte(self.zone)
         carte_direct.pack(fill="x", pady=(2, 8))
-        lbl_etat_direct = tk.Label(carte_direct, text="Transcription en direct", bg=CARTE, fg=DISCRET,
+        lbl_etat_direct = tk.Label(carte_direct, text=t("Transcription en direct"), bg=CARTE, fg=DISCRET,
                                    font=(POLICE, 9), anchor="w", justify="left")
         lbl_etat_direct.pack(fill="x", padx=16, pady=(10, 2))
         lbl_direct = tk.Label(carte_direct, text="", bg=CARTE, fg=TEXTE, font=(POLICE, 10), anchor="nw",
@@ -752,8 +752,8 @@ class Amphi(Base):
         alerte.pack()
         b = tk.Frame(self.zone, bg=FOND)
         b.pack(pady=(2, 8))
-        Bouton(b, "■  Arrêter et faire les notes", lambda: self._fin_ecoute(True), principal=True).pack(side="left")
-        Bouton(b, "Arrêter sans traiter", lambda: self._fin_ecoute(False)).pack(side="left", padx=8)
+        Bouton(b, t("■  Arrêter et faire les notes"), lambda: self._fin_ecoute(True), principal=True).pack(side="left")
+        Bouton(b, t("Arrêter sans traiter"), lambda: self._fin_ecoute(False)).pack(side="left", padx=8)
         info = tk.Label(self.zone, text="", bg=FOND, fg=JAUNE, font=(POLICE, 9))
         info.pack()
         lbl_support = tk.Label(self.zone, text="", bg=FOND, fg=DISCRET, font=(POLICE, 9), justify="center",
@@ -764,7 +764,7 @@ class Amphi(Base):
             if not lbl_direct.winfo_exists():
                 return
             etat, _, citation = self._texte_direct().partition("\n")
-            lbl_etat_direct.config(text=etat or "Transcription en direct")
+            lbl_etat_direct.config(text=etat or t("Transcription en direct"))
             lbl_direct.config(text=citation.strip().strip("«»").strip())
             self.after(1500, maj_direct)
         maj_direct()
@@ -774,30 +774,28 @@ class Amphi(Base):
                 return
             s = self.supports_ecoute
             if s is None:
-                txt, coul = "Je cherche le support du prof…", DISCRET
+                txt, coul = t("Je cherche le support du prof…"), DISCRET
             elif s:
                 txt, coul = "Support : " + ", ".join(p.name for p in s), DISCRET
             elif cours and self.conf.matiere_du_cours(cours.titre):
-                txt, coul = (f"Pas encore de support pour {cours.code} aujourd'hui : je revérifie toutes les "
-                             "5 min, et à la fin du cours. (Dossier Teams bien synchronisé ?)"), JAUNE
+                txt, coul = (t("Pas encore de support pour {0} aujourd'hui : je revérifie toutes les 5 min, et à la fin du cours. (Dossier Teams bien synchronisé ?)", cours.code)), JAUNE
             else:
                 txt, coul = "", DISCRET
             lbl_support.config(text=txt, fg=coul)
             self.after(2000, maj_support)
         maj_support()
         if cours:
-            tk.Checkbutton(self.zone, text=f"Arrêter tout seul à {cours.fin:%H:%M} (fin du cours), puis faire les notes",
+            tk.Checkbutton(self.zone, text=t('Arrêter tout seul à {0:%H:%M} (fin du cours), puis faire les notes', cours.fin),
                            variable=auto_stop, bg=FOND, fg=TEXTE, selectcolor=CARTE2, activebackground=FOND,
                            activeforeground=TEXTE, font=(POLICE, 9)).pack(pady=(2, 0))
-        tk.Label(self.zone, text=f"Micro : {self.enreg.micro()}  ·  garde le PC allumé et branché "
-                                 "(écran rabattu = veille = enregistrement coupé)", justify="center",
+        tk.Label(self.zone, text=t('Micro : {0}  ·  garde le PC allumé et branché (écran rabattu = veille = enregistrement coupé)', self.enreg.micro()), justify="center",
                  bg=FOND, fg=DISCRET, font=(POLICE, 8), wraplength=760).pack(pady=(2, 0))
-        self.hibou.changer("ecoute", "J'écoute, je ne perds pas une miette !")
+        self.hibou.changer("ecoute", t("J'écoute, je ne perds pas une miette !"))
 
         hist: list[float] = []
         silence = {"depuis": time.time(), "lisse": 0.0}
-        phrases = ["Toujours là, toujours à l'écoute.", "Note les schémas du tableau, moi je ne les vois pas !",
-                   "Je retiens tout, promis.", "Ça a l'air important, ça…", "Pause ? Je continue d'enregistrer."]
+        phrases = [t("Toujours là, toujours à l'écoute."), t("Note les schémas du tableau, moi je ne les vois pas !"),
+                   t("Je retiens tout, promis."), t("Ça a l'air important, ça…"), t("Pause ? Je continue d'enregistrer.")]
 
         geo = {"w": None}
         barres: list[int] = []
@@ -839,16 +837,16 @@ class Amphi(Base):
             if self.enreg.niveau > 0.03:
                 silence["depuis"] = time.time()
             muet = time.time() - silence["depuis"]
-            _texte(alerte, "Presque rien capté depuis plus d'une minute. Micro coupé ou trop loin ?"
+            _texte(alerte, t("Presque rien capté depuis plus d'une minute. Micro coupé ou trop loin ?")
                    if muet > 60 else "")
             if _visible(onde):
                 dessiner_onde()
             else:
                 geo["w"] = None  # tout sera reconstruit quand la fenêtre réapparaîtra
             if cours:
-                _texte(info, "" if auto_stop.get() else "Arrêt auto désactivé : pense à arrêter à la fin.")
+                _texte(info, "" if auto_stop.get() else t("Arrêt auto désactivé : pense à arrêter à la fin."))
             else:
-                _texte(info, "Clique sur Arrêter quand le cours est fini.")
+                _texte(info, t("Clique sur Arrêter quand le cours est fini."))
             if random.random() < 0.003:
                 self.hibou.dire(random.choice(phrases))
             self.after(80, anim)
@@ -858,8 +856,8 @@ class Amphi(Base):
         if not self.enreg.actif:
             return
         if not traiter and not messagebox.askyesno(
-                "Amphi", "Arrêter l'enregistrement sans faire les notes ?\n"
-                         "(Le fichier est gardé dans cours\\_enregistrements.)"):
+                "Amphi", t("Arrêter l'enregistrement sans faire les notes ?\n"
+                         "(Le fichier est gardé dans cours\\_enregistrements.)")):
             return
         chemin = self.enreg.arreter()
         if chemin and self.proc_direct and self.proc_direct.poll() is None:
@@ -871,12 +869,12 @@ class Amphi(Base):
             if self.occupe():  # un autre cours est en traitement : on enchaînera après
                 self.en_attente = chemin
                 self.ecran_traitement()
-                self.hibou.dire("Je finis les notes en cours, puis je traite celui-ci.", 8)
+                self.hibou.dire(t("Je finis les notes en cours, puis je traite celui-ci."), 8)
             else:
                 self._apres_direct(lambda: self.preparation(chemin, auto=True))
         else:
             self.ecran_traitement() if self.occupe() else self.accueil()
-            self.hibou.dire(f"Enregistrement gardé : {chemin.name if chemin else ''}", 6)
+            self.hibou.dire(t('Enregistrement gardé : {0}', chemin.name if chemin else ''), 6)
 
     # -- veille des supports (avant / pendant / après un cours) -----------------
     def _surveiller_supports_ecoute(self, premier=True):
@@ -902,7 +900,7 @@ class Amphi(Base):
             self.supports_ecoute = trouves
             neufs = [p for p in trouves if p not in avant]
             if neufs and not premier:
-                self.hibou.dire(f"Le prof vient de déposer « {neufs[0].name[:40]} ». Je l'utiliserai.", 10)
+                self.hibou.dire(t("Le prof vient de déposer « {0} ». Je l'utiliserai.", neufs[0].name[:40]), 10)
             self.after(5 * 60 * 1000, lambda: self._surveiller_supports_ecoute(False))
         threading.Thread(target=travail, daemon=True).start()
 
@@ -926,7 +924,7 @@ class Amphi(Base):
             self.supports_annonces.add((a.cle, tuple(p.name for p in a.fichiers)))
         a = neuves[0]
         code = a.meta.get("matiere_nom", a.meta["matiere"]).split()[0]
-        self.hibou.dire(f"Nouveau support pour {code} du {a.meta.get('date_fr', a.meta['date'])}.", 10)
+        self.hibou.dire(t('Nouveau support pour {0} du {1}.', code, a.meta.get('date_fr', a.meta['date'])), 10)
         self._alerter()
         if self.ecran == "accueil":
             self.accueil()  # la carte « nouveau support » s'affiche en haut de l'accueil
@@ -940,14 +938,12 @@ class Amphi(Base):
         cadre = tk.Frame(parent, bg=CARTE2)
         cadre.pack(fill="x", pady=(0, 14))
         noms = ", ".join(p.name for p in a.fichiers)
-        tk.Label(cadre, text=f"Nouveau support pour {a.meta.get('matiere_nom', a.meta['matiere'])} "
-                             f"du {a.meta.get('date_fr', a.meta['date'])} : {noms}\n"
-                             "Arrivé après tes notes : refaire les notes avec ?",
+        tk.Label(cadre, text=t('Nouveau support pour {0} du {1} : {2}\nArrivé après tes notes : refaire les notes avec ?', a.meta.get('matiere_nom', a.meta['matiere']), a.meta.get('date_fr', a.meta['date']), noms),
                  bg=CARTE2, fg=TEXTE, font=(POLICE, 10), justify="left", wraplength=560).pack(side="left", padx=12, pady=8)
 
         def refaire():
             if self.occupe() or self.enreg.actif:
-                self.hibou.dire("Je suis occupé, je te le reproposerai après.")
+                self.hibou.dire(t("Je suis occupé, je te le reproposerai après."))
                 return
             self.alertes_supports = [x for x in self.alertes_supports if x is not a]
             args = ["regenerer", a.meta["matiere"], a.dossier.name, "--supports", *supports_pour_refaire(a)]
@@ -957,8 +953,8 @@ class Amphi(Base):
             ignorer(self.conf, a)
             self.alertes_supports = [x for x in self.alertes_supports if x is not a]
             self.accueil()
-        Bouton(cadre, "Ignorer", passer, petit=True).pack(side="right", padx=(4, 10))
-        Bouton(cadre, "Refaire les notes", refaire, petit=True).pack(side="right")
+        Bouton(cadre, t("Ignorer"), passer, petit=True).pack(side="right", padx=(4, 10))
+        Bouton(cadre, t("Refaire les notes"), refaire, petit=True).pack(side="right")
 
     # -- rangement automatique du dossier scolaire ---------------------------
     def _ranger_auto(self):
@@ -980,9 +976,9 @@ class Amphi(Base):
     def _annoncer_rangement(self, faits):
         if len(faits) == 1:
             d = faits[0]
-            self.hibou.dire(f"J'ai rangé « {d.fichier.name[:30]} » dans {d.destination.parent.name}.", 8)
+            self.hibou.dire(t("J'ai rangé « {0} » dans {1}.", d.fichier.name[:30], d.destination.parent.name), 8)
         else:
-            self.hibou.dire(f"J'ai rangé {len(faits)} fichiers de cours dans COURS.", 8)
+            self.hibou.dire(t("J'ai rangé {0} fichiers de cours dans COURS.", len(faits)), 8)
 
     # -- utilitaires --------------------------------------------------------
     def vider(self):
@@ -1003,13 +999,13 @@ class Amphi(Base):
         fichiers = self.tk.splitlist(e.data)
         audios = [f for f in fichiers if f.lower().endswith(AUDIO)]
         if self.enreg.actif:
-            self.hibou.dire("Chut, j'écoute le cours. Je le prendrai après.")
+            self.hibou.dire(t("Chut, j'écoute le cours. Je le prendrai après."))
             return
         if self.proc and self.proc.poll() is None:
-            self.hibou.dire("Je suis déjà occupé : un cours à la fois.")
+            self.hibou.dire(t("Je suis déjà occupé : un cours à la fois."))
             return
         if not audios:
-            self.hibou.changer("oups", "Ça ne ressemble pas à un enregistrement…")
+            self.hibou.changer("oups", t("Ça ne ressemble pas à un enregistrement…"))
             self.after(2500, lambda: self.hibou.changer("repos"))
             return
         self.preparation(Path(audios[0]))
@@ -1017,9 +1013,9 @@ class Amphi(Base):
     def choisir_fichier(self):
         init = next((d / "Enregistrements" for d in onedrives() if (d / "Enregistrements").is_dir()), Path.home())
         f = filedialog.askopenfilename(
-            title="Choisis l'enregistrement du cours",
+            title=t("Choisis l'enregistrement du cours"),
             initialdir=str(init) if init.exists() else str(Path.home()),
-            filetypes=[("Enregistrements", " ".join("*" + e for e in AUDIO)), ("Tous les fichiers", "*.*")])
+            filetypes=[("Enregistrements", " ".join("*" + e for e in AUDIO)), (t("Tous les fichiers"), "*.*")])
         if f:
             self.preparation(Path(f))
 
@@ -1028,12 +1024,12 @@ class Amphi(Base):
         dossiers = [p for p in getattr(m, "dossiers", []) if p.exists()]
         init = dossiers[0] if dossiers else next(iter(onedrives()), Path.home())
         fichiers = filedialog.askopenfilenames(
-            title="Choisis le support du prof (PDF, PowerPoint ou Word)",
+            title=t("Choisis le support du prof (PDF, PowerPoint ou Word)"),
             initialdir=str(init) if init.exists() else str(Path.home()),
-            filetypes=[("Supports", "*.pdf *.pptx *.docx"), ("Tous les fichiers", "*.*")])
+            filetypes=[("Supports", "*.pdf *.pptx *.docx"), (t("Tous les fichiers"), "*.*")])
         ok = [Path(f) for f in fichiers if Path(f).suffix.lower() in (".pdf", ".pptx", ".docx")]
         if len(ok) < len(fichiers):
-            self.hibou.dire("Je ne lis que les PDF, PowerPoint (.pptx) et Word (.docx).")
+            self.hibou.dire(t("Je ne lis que les PDF, PowerPoint (.pptx) et Word (.docx)."))
         return ok
 
     def refaire_avec_support(self, d: dict):
@@ -1051,12 +1047,12 @@ class Amphi(Base):
 
     def _fermer(self):
         if self.enreg.actif:
-            if not messagebox.askyesno("Amphi", "J'enregistre le cours. Arrêter l'enregistrement et quitter ?\n"
-                                                "(Ce qui a été enregistré est gardé.)"):
+            if not messagebox.askyesno("Amphi", t("J'enregistre le cours. Arrêter l'enregistrement et quitter ?\n"
+                                                "(Ce qui a été enregistré est gardé.)")):
                 return
             self.enreg.arreter()
         if self.proc and self.proc.poll() is None:
-            if not messagebox.askyesno("Amphi", "Un traitement est en cours. L'arrêter et quitter ?"):
+            if not messagebox.askyesno("Amphi", t("Un traitement est en cours. L'arrêter et quitter ?")):
                 return
             self.proc.terminate()
         if self.proc_direct and self.proc_direct.poll() is None:
@@ -1069,7 +1065,7 @@ class Amphi(Base):
         self.vider()
         self.ecran = "accueil"
         self.hibou.changer("repos")
-        self.titre("Amphi", "Glisse un enregistrement de cours : je retrouve le support et je rédige tes notes.")
+        self.titre("Amphi", t("Glisse un enregistrement de cours : je retrouve le support et je rédige tes notes."))
         self._carte_supports(self.zone)
 
         dz = tk.Canvas(self.zone, height=170, bg=FOND, highlightthickness=0, cursor="hand2")
@@ -1110,14 +1106,14 @@ class Amphi(Base):
         fond_dz = dz.create_rectangle(0, 0, 0, 0, fill=FOND, outline="")
         cadre_dz = dz.create_rectangle(0, 0, 0, 0, outline=ACCENT, width=2, dash=(10, 8))
         micro = dz.create_text(0, 0, text="🎙", font=("Segoe UI Emoji", 28), fill=TEXTE)
-        t1 = dz.create_text(0, 112, text="Glisse ton enregistrement ici", font=(POLICE, 13, "bold"), fill=TEXTE)
-        t2 = dz.create_text(0, 136, text="ou clique pour le choisir", font=(POLICE, 10), fill=DISCRET)
+        t1 = dz.create_text(0, 112, text=t("Glisse ton enregistrement ici"), font=(POLICE, 13, "bold"), fill=TEXTE)
+        t2 = dz.create_text(0, 136, text=t("ou clique pour le choisir"), font=(POLICE, 10), fill=DISCRET)
         vu = {"w": None, "survol": None, "y": None}
         anim()
 
         ligne = tk.Frame(self.zone, bg=FOND)
         ligne.pack(fill="x", pady=(0, 16))
-        Bouton(ligne, "Écouter le cours", lambda: self.ecoute(), principal=True).pack(side="left")
+        Bouton(ligne, t("Écouter le cours"), lambda: self.ecoute(), principal=True).pack(side="left")
         etat_cours = tk.Label(ligne, text="", bg=FOND, fg=DISCRET, font=(POLICE, 10), justify="left")
         etat_cours.pack(side="left", padx=14)
 
@@ -1125,14 +1121,14 @@ class Amphi(Base):
             if not etat_cours.winfo_exists():
                 return
             c, p = self.cours_en_cours(), self.prochain_cours()
-            auto = "enregistrement auto activé" if self.auto_actif() else "enregistrement auto désactivé"
+            auto = t("enregistrement auto activé") if self.auto_actif() else t("enregistrement auto désactivé")
             if c:
-                txt = f"En ce moment : {c.code} jusqu'à {c.fin:%H:%M}"
+                txt = t("En ce moment : {0} jusqu'à {1:%H:%M}", c.code, c.fin)
             elif p:
                 jour = "" if p.debut.date() == dt.date.today() else f"{p.debut:%d/%m} "
-                txt = f"Prochain cours : {p.code} {jour}à {p.debut:%H:%M}"
+                txt = t('Prochain cours : {0} {1}à {2:%H:%M}', p.code, jour, p.debut)
             else:
-                txt = "Pas de cours à venir dans le planning"
+                txt = t("Pas de cours à venir dans le planning")
             etat_cours.config(text=f"{txt}\n{auto}")
             self.after(15000, maj_etat)
         self.after(300, maj_etat)
@@ -1144,10 +1140,10 @@ class Amphi(Base):
 
         auj = carte(bas)
         auj.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
-        tk.Label(auj, text="Aujourd'hui", bg=CARTE, fg=TEXTE, font=(TITRE, 13, "bold")).pack(anchor="w", padx=14, pady=(12, 6))
+        tk.Label(auj, text=t("Aujourd'hui"), bg=CARTE, fg=TEXTE, font=(TITRE, 13, "bold")).pack(anchor="w", padx=14, pady=(12, 6))
         liste_auj = tk.Frame(auj, bg=CARTE)
         liste_auj.pack(fill="both", expand=True, padx=14, pady=(0, 12))
-        tk.Label(liste_auj, text="Chargement du planning…", bg=CARTE, fg=DISCRET, font=(POLICE, 9)).pack(anchor="w")
+        tk.Label(liste_auj, text=t("Chargement du planning…"), bg=CARTE, fg=DISCRET, font=(POLICE, 9)).pack(anchor="w")
 
         def charger_planning():
             from . import planning
@@ -1163,10 +1159,10 @@ class Amphi(Base):
             for w in liste_auj.winfo_children():
                 w.destroy()
             if cours is None:
-                tk.Label(liste_auj, text="Planning indisponible", bg=CARTE, fg=DISCRET, font=(POLICE, 9)).pack(anchor="w")
+                tk.Label(liste_auj, text=t("Planning indisponible"), bg=CARTE, fg=DISCRET, font=(POLICE, 9)).pack(anchor="w")
                 return
             if not cours:
-                tk.Label(liste_auj, text="Pas de cours aujourd'hui", bg=CARTE, fg=DISCRET, font=(POLICE, 10)).pack(anchor="w")
+                tk.Label(liste_auj, text=t("Pas de cours aujourd'hui"), bg=CARTE, fg=DISCRET, font=(POLICE, 10)).pack(anchor="w")
             maintenant = dt.datetime.now()
             for c in cours:
                 en_cours = c.debut <= maintenant <= c.fin
@@ -1177,13 +1173,13 @@ class Amphi(Base):
                 tk.Label(f, text=c.intitule.split(" - ")[0][:42], bg=CARTE, fg=TEXTE, font=(POLICE, 9),
                          anchor="w").pack(side="left")
                 if en_cours:
-                    self.hibou.dire(f"Tu es en {c.code} en ce moment, pense à enregistrer !", 7)
+                    self.hibou.dire(t('Tu es en {0} en ce moment, pense à enregistrer !', c.code), 7)
 
         threading.Thread(target=charger_planning, daemon=True).start()
 
         sea = carte(bas)
         sea.grid(row=0, column=1, sticky="nsew", padx=(8, 0))
-        tk.Label(sea, text="Dernières séances", bg=CARTE, fg=TEXTE, font=(TITRE, 13, "bold")).pack(anchor="w", padx=14, pady=(12, 6))
+        tk.Label(sea, text=t("Dernières séances"), bg=CARTE, fg=TEXTE, font=(TITRE, 13, "bold")).pack(anchor="w", padx=14, pady=(12, 6))
         liste = tk.Frame(sea, bg=CARTE)
         liste.pack(fill="both", expand=True, padx=14, pady=(0, 12))
         seances = []
@@ -1196,7 +1192,7 @@ class Amphi(Base):
                 pass
         seances.sort(key=lambda d: d.get("date", ""), reverse=True)
         if not seances:
-            tk.Label(liste, text="Aucune séance pour l'instant", bg=CARTE, fg=DISCRET, font=(POLICE, 9)).pack(anchor="w")
+            tk.Label(liste, text=t("Aucune séance pour l'instant"), bg=CARTE, fg=DISCRET, font=(POLICE, 9)).pack(anchor="w")
         for d in seances[:7]:
             f = tk.Frame(liste, bg=CARTE)
             f.pack(fill="x", pady=2)
@@ -1207,17 +1203,17 @@ class Amphi(Base):
             lbl.pack(side="left")
             lbl.bind("<Button-1>", lambda e, n=notes: self.ouvrir(n))
             if not d.get("supports"):
-                tk.Label(f, text="sans support", bg=CARTE, fg=JAUNE, font=(POLICE, 8)).pack(side="left", padx=6)
-            Bouton(f, "Refaire", lambda d=d: self.refaire(d), petit=True).pack(side="right")
-            Bouton(f, "Support…", lambda d=d: self.refaire_avec_support(d), petit=True).pack(side="right", padx=4)
+                tk.Label(f, text=t("sans support"), bg=CARTE, fg=JAUNE, font=(POLICE, 8)).pack(side="left", padx=6)
+            Bouton(f, t("Refaire"), lambda d=d: self.refaire(d), petit=True).pack(side="right")
+            Bouton(f, t("Support…"), lambda d=d: self.refaire_avec_support(d), petit=True).pack(side="right", padx=4)
 
         pied = tk.Frame(self.zone, bg=FOND)
         pied.pack(fill="x", pady=(10, 0))
-        Bouton(pied, "Ouvrir mes notes", lambda: self.ouvrir(self.conf.output_root / "index.md"), petit=True).pack(side="left")
-        Bouton(pied, "Dossier des séances", lambda: self.ouvrir(self.conf.output_root), petit=True).pack(side="left", padx=8)
+        Bouton(pied, t("Ouvrir mes notes"), lambda: self.ouvrir(self.conf.output_root / "index.md"), petit=True).pack(side="left")
+        Bouton(pied, t("Dossier des séances"), lambda: self.ouvrir(self.conf.output_root), petit=True).pack(side="left", padx=8)
         if (self.conf.brut.get("rangement") or {}).get("actif"):
-            Bouton(pied, "Annuler le dernier rangement", self._annuler_rangement, petit=True).pack(side="right")
-        Bouton(pied, "⚙ Paramètres", self.parametres, petit=True).pack(side="right", padx=8)
+            Bouton(pied, t("Annuler le dernier rangement"), self._annuler_rangement, petit=True).pack(side="right")
+        Bouton(pied, t("⚙ Paramètres"), self.parametres, petit=True).pack(side="right", padx=8)
 
     def parametres(self):
         if getattr(self, "fen_param", None) and self.fen_param.winfo_exists():
@@ -1227,18 +1223,18 @@ class Amphi(Base):
 
         def apres():
             self.conf = Config()
-            self.hibou.dire("C'est noté ! Ça servira dès le prochain cours.")
+            self.hibou.dire(t("C'est noté ! Ça servira dès le prochain cours."))
         self.fen_param = Parametres(self, self.conf, apres)
 
     def _annuler_rangement(self):
         from . import rangement
         faits = rangement.annuler_dernier(self.conf)
-        self.hibou.dire(f"OK, j'ai remis {len(faits)} fichier(s) à leur place." if faits else "Rien à annuler.")
+        self.hibou.dire(t("OK, j'ai remis {0} fichier(s) à leur place.", len(faits)) if faits else t("Rien à annuler."))
 
     def ouvrir(self, chemin: Path):
         try:
             if not chemin.exists() and chemin.suffix == ".md":
-                self.hibou.dire("Pas encore de notes ici.")
+                self.hibou.dire(t("Pas encore de notes ici."))
                 return
             chemin.parent.mkdir(parents=True, exist_ok=True) if chemin.suffix else chemin.mkdir(parents=True, exist_ok=True)
             os.startfile(str(chemin))
@@ -1248,14 +1244,14 @@ class Amphi(Base):
     # -- préparation --------------------------------------------------------
     def preparation(self, audio: Path, auto: bool = False):
         self.vider()
-        self.hibou.changer("repos", "Voyons voir ce cours…")
-        self.titre("Nouveau cours", audio.name)
+        self.hibou.changer("repos", t("Voyons voir ce cours…"))
+        self.titre(t("Nouveau cours"), audio.name)
         att = tk.Label(self.zone, text="", bg=FOND, fg=DISCRET, font=(POLICE, 11))
         att.pack(anchor="w", pady=20)
 
         def tourner():
             if att.winfo_exists():
-                att.config(text=f"{SPINNER[self.t_spin % 4]}  Je cherche le cours dans le planning et les supports…")
+                att.config(text=t('{0}  Je cherche le cours dans le planning et les supports…', SPINNER[self.t_spin % 4]))
                 self.after(120, tourner)
         tourner()
 
@@ -1284,7 +1280,7 @@ class Amphi(Base):
         from . import seance
         self.vider()
         audio: Path = res["audio"]
-        self.titre("Nouveau cours", f"{audio.name}  ·  {duree_txt(res['duree'])} d'audio")
+        self.titre(t("Nouveau cours"), t("{0}  ·  {1} d'audio", audio.name, duree_txt(res['duree'])))
 
         c = carte(self.zone)
         c.pack(fill="x")
@@ -1296,32 +1292,47 @@ class Amphi(Base):
         var_m = tk.StringVar(value=res["matiere"].nom if res["matiere"] else noms[0])
         var_d = tk.StringVar(value=(res["date"] or dt.date.today()).isoformat())
 
-        tk.Label(inner, text="Cours", bg=CARTE, fg=DISCRET, font=(POLICE, 9)).grid(row=0, column=0, sticky="w")
+        tk.Label(inner, text=t("Cours"), bg=CARTE, fg=DISCRET, font=(POLICE, 9)).grid(row=0, column=0, sticky="w")
         om = tk.OptionMenu(inner, var_m, *noms)
         om.config(bg=CARTE2, fg=TEXTE, activebackground=BORD, activeforeground=TEXTE, relief="flat",
-                  highlightthickness=0, font=(POLICE, 11), anchor="w", width=48)
+                  highlightthickness=0, font=(POLICE, 11), anchor="w", width=34)
         om["menu"].config(bg=CARTE2, fg=TEXTE, activebackground=ACCENT, font=(POLICE, 10))
         om.grid(row=1, column=0, sticky="w", pady=(2, 8))
-        tk.Label(inner, text="Date", bg=CARTE, fg=DISCRET, font=(POLICE, 9)).grid(row=0, column=1, sticky="w", padx=(16, 0))
+        tk.Label(inner, text=t("Date"), bg=CARTE, fg=DISCRET, font=(POLICE, 9)).grid(row=0, column=1, sticky="w", padx=(16, 0))
         ed = tk.Entry(inner, textvariable=var_d, bg=CARTE2, fg=TEXTE, insertbackground=TEXTE, relief="flat",
                       font=(POLICE, 11), width=12)
         ed.grid(row=1, column=1, sticky="w", padx=(16, 0), pady=(2, 8), ipady=5)
+        from .i18n import LANGUES_COURS
+        codes_l = list(LANGUES_COURS)
+        var_l = tk.StringVar()
+
+        def langue_matiere(*_):
+            m = matieres[noms.index(var_m.get())]
+            var_l.set(LANGUES_COURS.get(m.langue, m.langue))
+        tk.Label(inner, text=t("Langue du cours"), bg=CARTE, fg=DISCRET, font=(POLICE, 9)).grid(row=0, column=2, sticky="w", padx=(16, 0))
+        ol = tk.OptionMenu(inner, var_l, *LANGUES_COURS.values())
+        ol.config(bg=CARTE2, fg=TEXTE, activebackground=BORD, activeforeground=TEXTE, relief="flat",
+                  highlightthickness=0, font=(POLICE, 11), anchor="w", width=10)
+        ol["menu"].config(bg=CARTE2, fg=TEXTE, activebackground=ACCENT, font=(POLICE, 10))
+        ol.grid(row=1, column=2, sticky="w", padx=(16, 0), pady=(2, 8))
+        var_m.trace_add("write", langue_matiere)
+        langue_matiere()
 
         cours = res["cours"]
         if cours:
-            info = f"Trouvé dans NetYParéo : {cours.debut:%H:%M}–{cours.fin:%H:%M}"
+            info = t('Trouvé dans NetYParéo : {0:%H:%M}–{1:%H:%M}', cours.debut, cours.fin)
             prof = cours.titre.split(" - ")[-1] if " - " in cours.titre else ""
             info += f" · {prof}" if prof else ""
             info += f" · {cours.salle}" if cours.salle else ""
             tk.Label(inner, text=info, bg=CARTE, fg=VERT, font=(POLICE, 9)).grid(row=2, column=0, columnspan=2, sticky="w")
-            self.hibou.dire(f"C'était {cours.code} ! Je connais.")
+            self.hibou.dire(t("C'était {0} ! Je connais.", cours.code))
         else:
-            tk.Label(inner, text="Cours non trouvé dans le planning : choisis-le dans la liste.", bg=CARTE, fg=JAUNE,
+            tk.Label(inner, text=t("Cours non trouvé dans le planning : choisis-le dans la liste."), bg=CARTE, fg=JAUNE,
                      font=(POLICE, 9)).grid(row=2, column=0, columnspan=2, sticky="w")
-            self.hibou.dire("Hmm, c'était quel cours ?")
+            self.hibou.dire(t("Hmm, c'était quel cours ?"))
 
         # supports
-        tk.Label(self.zone, text="Supports du prof", bg=FOND, fg=TEXTE, font=(TITRE, 13, "bold")).pack(anchor="w", pady=(16, 6))
+        tk.Label(self.zone, text=t("Supports du prof"), bg=FOND, fg=TEXTE, font=(TITRE, 13, "bold")).pack(anchor="w", pady=(16, 6))
         zone_sup = carte(self.zone)
         zone_sup.pack(fill="x")
         choix: dict[Path, tk.BooleanVar] = {}
@@ -1354,31 +1365,31 @@ class Amphi(Base):
                 d = dt.date.fromisoformat(var_d.get())
             except ValueError:
                 d = None
-                message("Date invalide (AAAA-MM-JJ)", ROUGE)
+                message(t("Date invalide (AAAA-MM-JJ)"), ROUGE)
             cands, evidents = ([], set())
             if d and m.dossiers:
                 cands, ev = seance.candidats_supports(self.conf, m, d)
                 evidents = {x.chemin for x in (ev or [])}
             for f in ajoutes:
-                case(f, True, f"{f.name}   ·   choisi à la main")
+                case(f, True, t('{0}   ·   choisi à la main', f.name))
             for cnd in cands[:8]:
                 if cnd.chemin in choix:
                     continue
-                txt = f"{cnd.chemin.name}   ·   déposé le {cnd.modifie:%d/%m %H:%M}"
+                txt = t('{0}   ·   déposé le {1:%d/%m %H:%M}', cnd.chemin.name, cnd.modifie)
                 if cnd.deja_utilise:
-                    txt += "   ·   déjà utilisé"
+                    txt += t("   ·   déjà utilisé")
                 case(cnd.chemin, cnd.chemin in evidents and not ajoutes, txt)
             if d and not ajoutes:
                 if not m.dossiers:
-                    message("Aucun dossier Teams configuré pour cette matière : choisis le fichier toi-même.", JAUNE)
+                    message(t("Aucun dossier Teams configuré pour cette matière : choisis le fichier toi-même."), JAUNE)
                 elif not cands:
-                    message("Rien de déposé autour de cette date. Choisis le fichier si tu l'as, "
-                            "sinon les notes se feront depuis l'audio seul.")
+                    message(t("Rien de déposé autour de cette date. Choisis le fichier si tu l'as, "
+                            "sinon les notes se feront depuis l'audio seul."))
                 elif not evidents:
-                    message("Plusieurs possibilités : coche le(s) bon(s).", JAUNE)
+                    message(t("Plusieurs possibilités : coche le(s) bon(s)."), JAUNE)
             pied = tk.Frame(zone_sup, bg=CARTE)
             pied.pack(fill="x", padx=10, pady=(4, 10))
-            Bouton(pied, "Choisir un fichier…", ajouter, petit=True).pack(side="left")
+            Bouton(pied, t("Choisir un fichier…"), ajouter, petit=True).pack(side="left")
 
         var_m.trace_add("write", lister_supports)
         ed.bind("<FocusOut>", lister_supports)
@@ -1393,7 +1404,7 @@ class Amphi(Base):
         var_rapide = tk.BooleanVar(value=True)
         parakeet = self.conf.whisper.get("moteur") == "parakeet"
         if not deja_transcrit and not parakeet:
-            tk.Checkbutton(self.zone, text="Transcription rapide (modèle turbo : environ 3× plus vite, qualité proche)",
+            tk.Checkbutton(self.zone, text=t("Transcription rapide (modèle turbo : environ 3× plus vite, qualité proche)"),
                            variable=var_rapide, bg=FOND, fg=TEXTE, selectcolor=CARTE2, activebackground=FOND,
                            activeforeground=TEXTE, font=(POLICE, 10)).pack(anchor="w", pady=(14, 0))
         lbl_estim = tk.Label(self.zone, text="", bg=FOND, fg=DISCRET, font=(POLICE, 10))
@@ -1404,12 +1415,12 @@ class Amphi(Base):
             redaction = res["duree"] * 0.12 + 300
             if deja_transcrit:
                 estim_["s"] = redaction
-                txt = f"⏱  Déjà transcrit pendant le cours : environ {duree_txt(estim_['s'])} pour rédiger les notes."
+                txt = t('⏱  Déjà transcrit pendant le cours : environ {0} pour rédiger les notes.', duree_txt(estim_['s']))
             else:
                 from .transcription import nom_modele
                 m_ = nom_modele(self.conf.whisper, direct=var_rapide.get())
                 estim_["s"] = res["duree"] * facteurs.get(m_, 1.0) + redaction
-                txt = f"⏱  Environ {duree_txt(estim_['s'])} de traitement — tu pourras faire autre chose (de léger)."
+                txt = t('⏱  Environ {0} de traitement — tu pourras faire autre chose (de léger).', duree_txt(estim_['s']))
             lbl_estim.config(text=txt)
         var_rapide.trace_add("write", maj_estim)
         maj_estim()
@@ -1422,10 +1433,14 @@ class Amphi(Base):
             try:
                 d = dt.date.fromisoformat(var_d.get())
             except ValueError:
-                self.hibou.changer("oups", "La date n'est pas bonne…")
+                self.hibou.changer("oups", t("La date n'est pas bonne…"))
                 return
             sel = [str(p) for p, v in choix.items() if v.get()]
+            noms_l = list(LANGUES_COURS.values())
+            code_l = codes_l[noms_l.index(var_l.get())] if var_l.get() in noms_l else m.langue
             args = ["nouvelle", m.cle, str(audio), "--date", d.isoformat()]
+            if code_l != m.langue:
+                args = ["--langue", code_l] + args
             args += ["--supports", *sel] if sel else ["--sans-support"]
             if "_enregistrements" in audio.parts:
                 args.append("--deplacer")  # enregistrement fait par Amphi : pas besoin d'en garder 2 copies
@@ -1433,8 +1448,8 @@ class Amphi(Base):
                 args.insert(0, "--rapide")
             self.traitement(args, m.nom, estim_["s"])
 
-        Bouton(actions, "Lancer  ▶", lancer, principal=True).pack(side="right")
-        Bouton(actions, "Retour", self.accueil).pack(side="right", padx=8)
+        Bouton(actions, t("Lancer  ▶"), lancer, principal=True).pack(side="right")
+        Bouton(actions, t("Retour"), self.accueil).pack(side="right", padx=8)
 
         if res.get("auto") and res.get("matiere"):
             # après un enregistrement : lancement automatique, sauf si on veut vérifier
@@ -1446,7 +1461,7 @@ class Amphi(Base):
                 compte["stop"] = True
                 lbl.config(text="")
                 attendre.destroy()
-            attendre = Bouton(actions, "Je vérifie d'abord", stop, petit=True)
+            attendre = Bouton(actions, t("Je vérifie d'abord"), stop, petit=True)
             attendre.pack(side="left", padx=8)
 
             def tick():
@@ -1455,14 +1470,13 @@ class Amphi(Base):
                 if compte["s"] <= 0:
                     lancer()
                     return
-                lbl.config(text=f"Lancement automatique dans {compte['s']} s")
+                lbl.config(text=t('Lancement automatique dans {0} s', compte['s']))
                 compte["s"] -= 1
                 self.after(1000, tick)
             tick()
 
     def refaire(self, d: dict):
-        if not messagebox.askyesno("Amphi", f"Refaire les notes du {d.get('date_fr', d.get('date'))} ?\n\n"
-                                            "Je recherche aussi un support déposé depuis."):
+        if not messagebox.askyesno("Amphi", t('Refaire les notes du {0} ?\n\nJe recherche aussi un support déposé depuis.', d.get('date_fr', d.get('date')))):
             return
         args = ["regenerer", d["matiere"], d["_dir"].name, "--chercher"]
         estim = 600
@@ -1501,10 +1515,10 @@ class Amphi(Base):
         garder_eveille(True)
         if self.enreg.actif:  # lancé pendant une écoute : on reste sur l'écran d'écoute
             self.ecran_ecoute()
-            self.hibou.dire("Je rédige les notes en parallèle, l'enregistrement continue.", 8)
+            self.hibou.dire(t("Je rédige les notes en parallèle, l'enregistrement continue."), 8)
         else:
             self.ecran_traitement()
-            self.hibou.changer("ecoute", "C'est parti, j'ouvre grand les oreilles !")
+            self.hibou.changer("ecoute", t("C'est parti, j'ouvre grand les oreilles !"))
         self._suivre()
 
     def ecran_traitement(self):
@@ -1513,15 +1527,15 @@ class Amphi(Base):
         self.vider()
         self.ecran = "traitement"
         self._lien_autre(self.zone)
-        self.titre("Au travail !", self.nom_traitement)
+        self.titre(t("Au travail !"), self.nom_traitement)
 
         haut = tk.Frame(self.zone, bg=FOND)
         haut.pack(fill="x", pady=(0, 10))
         self.lbl_temps = tk.Label(haut, text="", bg=FOND, fg=DISCRET, font=(POLICE, 10))
         self.lbl_temps.pack(side="left")
-        Bouton(haut, "Annuler", self.annuler, petit=True).pack(side="right")
+        Bouton(haut, t("Annuler"), self.annuler, petit=True).pack(side="right")
         if not self.enreg.actif:
-            Bouton(haut, "Écouter un cours", lambda: self.ecoute(), petit=True).pack(side="right", padx=8)
+            Bouton(haut, t("Écouter un cours"), lambda: self.ecoute(), petit=True).pack(side="right", padx=8)
 
         c = carte(self.zone)
         c.pack(fill="x")
@@ -1539,7 +1553,7 @@ class Amphi(Base):
         self.barre = Barre(c, largeur=740)
         self.barre.pack(padx=16, pady=(6, 14), fill="x")
 
-        tk.Label(self.zone, text="En direct", bg=FOND, fg=TEXTE, font=(POLICE, 11, "bold")).pack(anchor="w", pady=(14, 4))
+        tk.Label(self.zone, text=t("En direct"), bg=FOND, fg=TEXTE, font=(POLICE, 11, "bold")).pack(anchor="w", pady=(14, 4))
         self.direct = tk.Text(self.zone, height=4, bg=CARTE, fg=DISCRET, relief="flat", wrap="word",
                               font=(POLICE, 10), padx=12, pady=8, highlightthickness=0)
         self.direct.pack(fill="x")
@@ -1627,13 +1641,13 @@ class Amphi(Base):
             f = e.get("fichiers") or []
             self._maj_etape("supports", "fait", f"{len(f)} fichier(s)" if f else "aucun")
         elif et == "modele":
-            self._maj_etape("modele", "actif", f"{e.get('nom')}" + ("" if e.get("cache", True) else " · 1er usage : téléchargement"))
+            self._maj_etape("modele", "actif", f"{e.get('nom')}" + ("" if e.get("cache", True) else t(" · 1er usage : téléchargement")))
             self.barre.regler(None)
-            dire("Je mets mes lunettes de transcription…")
+            dire(t("Je mets mes lunettes de transcription…"))
         elif et == "transcription":
             pct = e.get("pct") or 0
             self._maj_etape("transcription", "actif" if pct < 1 else "fait",
-                            f"{pct:.0%} · {hms(e.get('pos') or 0)} / {hms(e.get('duree') or 0)}" if e.get("duree") else "réutilisée")
+                            f"{pct:.0%} · {hms(e.get('pos') or 0)} / {hms(e.get('duree') or 0)}" if e.get("duree") else t("réutilisée"))
             self.barre.regler(pct)
             if e.get("reste") is not None:
                 self.reste = e["reste"] + 300
@@ -1643,20 +1657,20 @@ class Amphi(Base):
                     self._ajout_direct(t)
                 mots = [m for m in re.findall(r"[A-Za-zÀ-ÿ]{9,}", t)]
                 if mots and random.random() < 0.08:
-                    dire(random.choice([f"Il a dit « {random.choice(mots)} »",
-                                                   f"« {random.choice(mots)} », je note.",
-                                                   "Intéressant…", "Je suis tout ouïe !"]))
+                    dire(random.choice([t('Il a dit « {0} »', random.choice(mots)),
+                                                   t('« {0} », je note.', random.choice(mots)),
+                                                   t("Intéressant…"), t("Je suis tout ouïe !")]))
         elif et == "alignement":
             self._maj_etape("alignement", "fait", f"{e.get('parties')} partie(s)")
         elif et == "insistances":
             n = e.get("n", 0)
             self._maj_etape("insistances", "fait", f"{n} passage(s)")
             if n:
-                dire(f"Le prof a insisté {n} fois, je souligne.")
+                dire(t('Le prof a insisté {0} fois, je souligne.', n))
         elif et == "llm":
             self._maj_etape("llm", "actif", e.get("modele", ""))
             self.barre.regler(None)
-            changer("ecrit", "Je sors mon carnet…")
+            changer("ecrit", t("Je sors mon carnet…"))
         elif et == "partie":
             i, n = e.get("i", 1), e.get("n", 1)
             self._maj_etape("notes", "actif", f"partie {i}/{n}")
@@ -1667,7 +1681,7 @@ class Amphi(Base):
             titre = (e.get("titre") or "")[:60]
             if not rejeu:
                 self._ajout_direct(f"\n✎ {titre}")
-            changer("ecrit", f"Partie {i}/{n} : je rédige…")
+            changer("ecrit", t('Partie {0}/{1} : je rédige…', i, n))
         elif et == "insistance":
             i, n = e.get("i", 1), e.get("n", 1)
             self._maj_etape("points", "actif", f"{i}/{n}")
@@ -1676,19 +1690,19 @@ class Amphi(Base):
             self._maj_etape("synthese", "actif", "")
             self.barre.regler(None)
             self.reste = 60
-            dire("Dernière ligne droite : la synthèse.")
+            dire(t("Dernière ligne droite : la synthèse."))
         elif et == "notion":
             etat = e.get("etat")
             if etat == "envoi":
                 self._maj_etape("notion", "actif", "")
-                dire("Je range tout ça dans Notion…")
+                dire(t("Je range tout ça dans Notion…"))
             elif etat == "ok":
-                self._maj_etape("notion", "fait", "fiche à jour")
+                self._maj_etape("notion", "fait", t("fiche à jour"))
             elif etat == "erreur":
-                self._maj_etape("notion", "fait", "échec (notes gardées en local)")
+                self._maj_etape("notion", "fait", t("échec (notes gardées en local)"))
                 self.lignes["notion"]["ic"].config(text="!", fg=JAUNE)
             else:
-                self._maj_etape("notion", "fait", "non configuré")
+                self._maj_etape("notion", "fait", t("non configuré"))
 
     def _suivre(self):
         try:
@@ -1716,12 +1730,12 @@ class Amphi(Base):
         if getattr(self, "lbl_temps", None) is not None and self.lbl_temps.winfo_exists():
             ecoule = time.time() - self.debut
             fin = dt.datetime.now() + dt.timedelta(seconds=self.reste or 0)
-            self.lbl_temps.config(text=f"⏳ {duree_txt(ecoule)} écoulées  ·  fin estimée vers {fin:%H:%M}")
+            self.lbl_temps.config(text=t('⏳ {0} écoulées  ·  fin estimée vers {1:%H:%M}', duree_txt(ecoule), fin))
         self.after(100, self._suivre)
 
     def annuler(self):
         if self.proc and self.proc.poll() is None:
-            if messagebox.askyesno("Amphi", "Arrêter le traitement en cours ?"):
+            if messagebox.askyesno("Amphi", t("Arrêter le traitement en cours ?")):
                 self.annule = True
                 self.proc.terminate()
 
@@ -1735,9 +1749,9 @@ class Amphi(Base):
             if self.ecran != "ecoute":
                 self.ecran_ecoute()
             if code == 0 and self.fin_notes:
-                self.hibou.dire("Les notes du cours précédent sont prêtes. Je continue d'écouter.", 8)
+                self.hibou.dire(t("Les notes du cours précédent sont prêtes. Je continue d'écouter."), 8)
             elif not getattr(self, "annule", False):
-                self.hibou.dire(f"Le traitement précédent a échoué (journal : {LOG.name}). J'écoute toujours.", 10)
+                self.hibou.dire(t("Le traitement précédent a échoué (journal : {0}). J'écoute toujours.", LOG.name), 10)
             self.annule = False
             return
         if code == 0 and self.fin_notes:
@@ -1748,7 +1762,7 @@ class Amphi(Base):
         elif getattr(self, "annule", False):
             self.annule = False
             self.accueil()
-            self.hibou.dire("OK, j'arrête. On reprendra plus tard.")
+            self.hibou.dire(t("OK, j'arrête. On reprendra plus tard."))
         else:
             self.erreur(code)
 
@@ -1780,7 +1794,7 @@ class Amphi(Base):
                 cv.after(25, coche)
         coche()
 
-        tk.Label(self.zone, text="Tes notes sont prêtes", bg=FOND, fg=TEXTE, font=(TITRE, 22, "bold")).pack()
+        tk.Label(self.zone, text=t("Tes notes sont prêtes"), bg=FOND, fg=TEXTE, font=(TITRE, 22, "bold")).pack()
         stats = f"Traitement : {duree_txt(ecoule)}"
         try:
             meta = json.loads((notes.parent / "seance.json").read_text(encoding="utf-8"))
@@ -1791,31 +1805,31 @@ class Amphi(Base):
         tk.Label(self.zone, text=stats, bg=FOND, fg=DISCRET, font=(POLICE, 10)).pack(pady=(4, 18))
         b = tk.Frame(self.zone, bg=FOND)
         b.pack()
-        Bouton(b, "Ouvrir les notes", lambda: self.ouvrir(notes), principal=True).pack(side="left")
-        Bouton(b, "Ouvrir le dossier", lambda: self.ouvrir(notes.parent)).pack(side="left", padx=8)
+        Bouton(b, t("Ouvrir les notes"), lambda: self.ouvrir(notes), principal=True).pack(side="left")
+        Bouton(b, t("Ouvrir le dossier"), lambda: self.ouvrir(notes.parent)).pack(side="left", padx=8)
         try:
             url = json.loads((notes.parent / "seance.json").read_text(encoding="utf-8")).get("notion_url")
         except Exception:
             url = None
         if url:
-            Bouton(b, "Voir dans Notion", lambda: webbrowser.open(url)).pack(side="left", padx=(0, 8))
-        Bouton(b, "Nouveau cours", self.accueil).pack(side="left")
-        self.hibou.changer("fete", "Fini. Bonnes révisions !")
+            Bouton(b, t("Voir dans Notion"), lambda: webbrowser.open(url)).pack(side="left", padx=(0, 8))
+        Bouton(b, t("Nouveau cours"), self.accueil).pack(side="left")
+        self.hibou.changer("fete", t("Fini. Bonnes révisions !"))
         self.after(6000, lambda: self.hibou.changer("repos"))
         self._alerter()
 
     def erreur(self, code):
         self.vider()
-        self.hibou.changer("oups", "Aïe, quelque chose a coincé…")
-        self.titre("Le traitement s'est arrêté", f"Code de sortie {code}. Les dernières lignes du journal :")
+        self.hibou.changer("oups", t("Aïe, quelque chose a coincé…"))
+        self.titre(t("Le traitement s'est arrêté"), t('Code de sortie {0}. Les dernières lignes du journal :', code))
         t = tk.Text(self.zone, height=14, bg=CARTE, fg=TEXTE, relief="flat", font=("Consolas", 9), padx=10, pady=8)
         t.insert("1.0", "\n".join(self.dernier_log[-18:]) or "(vide)")
         t.config(state="disabled")
         t.pack(fill="x")
         b = tk.Frame(self.zone, bg=FOND)
         b.pack(fill="x", pady=12)
-        Bouton(b, "Journal complet", lambda: self.ouvrir(LOG)).pack(side="left")
-        Bouton(b, "Retour", self.accueil, principal=True).pack(side="right")
+        Bouton(b, t("Journal complet"), lambda: self.ouvrir(LOG)).pack(side="left")
+        Bouton(b, t("Retour"), self.accueil, principal=True).pack(side="right")
         self._alerter()
 
     def _alerter(self):

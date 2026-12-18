@@ -49,6 +49,8 @@ class Config:
             with open(self.chemin_reglages, encoding="utf-8") as f:
                 self.reglages = yaml.safe_load(f) or {}
             self.brut = fusionner(self.brut, self.reglages)
+            if "matieres" in self.reglages:  # liste éditée dans les Paramètres : elle remplace l'ancienne
+                self.brut["matieres"] = self.reglages["matieres"] or {}
         from . import prompts
         if avec_reglages:
             prompts.appliquer(self.brut.get("prompts"))
@@ -65,6 +67,7 @@ class Config:
 
         self.output_root = resoudre(self.brut.get("output_root", "cours"))
 
+        self.langue_cours = str(self.brut.get("langue_cours") or "fr")  # langue parlée par défaut
         self.matieres: dict[str, Matiere] = {}
         for cle, m in (self.brut.get("matieres") or {}).items():
             m = m or {}
@@ -78,7 +81,7 @@ class Config:
                     if c.is_dir() and c not in trouves:
                         trouves.append(c)
             codes = m.get("codes") or []
-            self.matieres[cle] = Matiere(cle, m.get("nom", cle), trouves, m.get("langue", "fr"),
+            self.matieres[cle] = Matiere(cle, m.get("nom", cle), trouves, m.get("langue") or self.langue_cours,
                                          [codes] if isinstance(codes, str) else list(codes),
                                          [str(v) for v in m.get("vocabulaire") or []])
         self.planning_url = (self.brut.get("planning") or {}).get("ical_url") or None

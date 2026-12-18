@@ -126,7 +126,7 @@ def segments(modele, son: np.ndarray, langue: str = "fr", chiffres: bool = True)
             yield r
 
 
-def refaire_douteux(segs: list[dict], son: np.ndarray, conf_whisper: dict) -> list[dict]:
+def refaire_douteux(segs: list[dict], son: np.ndarray, conf_whisper: dict, langue: str = "fr") -> list[dict]:
     """Refait avec Whisper, forcé en français, les blocs marqués « douteux » ; s'il n'y entend rien
     de clair, on garde la partie sûre du bloc (ou rien). Whisper est chargé ici puis libéré."""
     a_refaire = [s for s in segs if s.get("douteux")]
@@ -137,12 +137,12 @@ def refaire_douteux(segs: list[dict], son: np.ndarray, conf_whisper: dict) -> li
         from .transcription import charger_modele
         nom = conf_whisper.get("modele_direct") or "large-v3-turbo"
         print(f"{len(a_refaire)} passage(s) mal compris par Parakeet : je les refais avec Whisper {nom} "
-              "en français…", flush=True)
+              "dans la langue du cours…", flush=True)
         t0 = time.monotonic()
         whisper = charger_modele(nom, conf_whisper)
         for k, s in enumerate(a_refaire, 1):
             morceau = son[int(s["debut"] * TAUX):int(s["fin"] * TAUX) + TAUX // 4]
-            res, _ = whisper.transcribe(morceau, language="fr", beam_size=int(conf_whisper.get("beam_size", 5)),
+            res, _ = whisper.transcribe(morceau, language=langue or None, beam_size=int(conf_whisper.get("beam_size", 5)),
                                         vad_filter=False, condition_on_previous_text=False)
             # pas de parole, ou Whisper qui invente (« Sous-titrage… ») : on n'en garde rien
             refait = " ".join(r.text.strip() for r in res

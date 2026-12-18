@@ -1,6 +1,6 @@
 # Amphi en détail
 
-Pour installer et démarrer, voir le [README](../README.md).
+Pour installer et démarrer, voir le [README](../README.fr.md).
 
 ## Lancer
 
@@ -128,13 +128,8 @@ par cours, avec la matière, la date, l'horaire, la salle et le nombre de points
    donne-lui accès à ton espace et copie la **clé secrète** (`ntn_…`).
 2. Dans Notion, crée une page vide « Amphi ». Menu **•••** en haut à droite → **Connexions** →
    ajoute ton intégration.
-3. Dans `config.local.yaml` (jamais partagé), décommente et remplis :
-
-```yaml
-notion:
-  token: "ntn_…"
-  page: "https://www.notion.so/…"   # lien de la page Amphi (Partager → Copier le lien)
-```
+3. Dans Amphi : **⚙ Paramètres → Connexions** → coche **Envoyer les notes dans Notion**, colle la clé et le
+   lien de la page (Partager → Copier le lien), puis **Enregistrer**.
 
 4. Teste : `.\notes.ps1 notion` → crée la base et affiche son lien.
 

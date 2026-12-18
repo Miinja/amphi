@@ -18,6 +18,7 @@ import random
 import tkinter as tk
 
 from . import lisse
+from .i18n import t
 
 PX = 7  # taille d'un « pixel » du hibou
 
@@ -409,16 +410,16 @@ class Perso:
 
 
 class Hibou(Perso):
-    nom = "Hibou"
+    nom = t("Hibou")
     defn = HIBOU
     px = PX
     vitesse = 1.2
-    cris = ["Hou hou !", "Je prends des notes, moi.", "Chut, on révise !", "Hé, ça chatouille !",
-            "Tu as bu de l'eau aujourd'hui ?", "Je ne suis pas un hibou de bibliothèque… enfin si.",
-            "Mon chapeau ? Diplômé de la promo 2026.", "Clique encore et je te fais une fiche !",
-            "Les plumes, c'est 30 % de mon intelligence.", "Pas les yeux, pas les yeux !",
-            "Tu révises ou tu cliques sur des hiboux ?", "Je vois tout, même dans le noir.",
-            "Hou-hou… c'est ma façon de dire bonjour.", "Je tourne la tête à 270°, tu sais ?"]
+    cris = ["Hou hou !", t("Je prends des notes, moi."), t("Chut, on révise !"), t("Hé, ça chatouille !"),
+            t("Tu as bu de l'eau aujourd'hui ?"), t("Je ne suis pas un hibou de bibliothèque… enfin si."),
+            t("Mon chapeau ? Diplômé de la promo 2026."), t("Clique encore et je te fais une fiche !"),
+            t("Les plumes, c'est 30 % de mon intelligence."), t("Pas les yeux, pas les yeux !"),
+            t("Tu révises ou tu cliques sur des hiboux ?"), t("Je vois tout, même dans le noir."),
+            t("Hou-hou… c'est ma façon de dire bonjour."), t("Je tourne la tête à 270°, tu sais ?")]
 
     def __init__(self, bande, x):
         super().__init__(bande, x)
@@ -487,20 +488,20 @@ class Chat(AvecQueue):
     defn = CHAT
     px = 5
     vitesse = 1.0
-    cris = ["Miaou !", "Prrrr…", "Mrrp ?"]
+    cris = ["Miaou !", t("Prrrr…"), "Mrrp ?"]
     emotes_ecoute = ["♪", "…"]
 
 
 class Renard(AvecQueue):
-    nom = "Roux"
+    nom = t("Roux")
     defn = RENARD
     px = 5
     vitesse = 1.4
-    cris = ["Yip !", "J'ai tout compris.", "Ça tombe à l'exam !"]
+    cris = ["Yip !", "J'ai tout compris.", t("Ça tombe à l'exam !")]
 
 
 class Poussin(Perso):
-    nom = "Piou"
+    nom = t("Piou")
     defn = POUSSIN
     px = 4
     vitesse = 1.6
@@ -514,11 +515,11 @@ class Poussin(Perso):
 
 
 class Grenouille(Perso):
-    nom = "Gribouille"
+    nom = t("Gribouille")
     defn = GRENOUILLE
     px = 5
     vitesse = 2.2
-    cris = ["Croâ !", "Ribbit."]
+    cris = [t("Croâ !"), "Ribbit."]
     emotes_ecoute = ["♪"]
 
     def _balade(self, w, facteur):
@@ -555,11 +556,11 @@ class Grenouille(Perso):
 
 
 class Escargot(Perso):
-    nom = "Fusée"
+    nom = t("Fusée")
     defn = ESCARGOT
     px = 4
     vitesse = 0.18
-    cris = ["Pas si vite…", "J'arrive !", "…"]
+    cris = [t("Pas si vite…"), "J'arrive !", "…"]
     emotes_ecoute = ["…"]
 
     turbo = 0
@@ -595,7 +596,7 @@ class Escargot(Perso):
 
 
 class Oiseau(Perso):
-    nom = "Céleste"
+    nom = t("Céleste")
     defn = OISEAU
     px = 4
     vitesse = 1.8
@@ -910,49 +911,49 @@ class Bande:
 
 REPLIQUES = {
     "repos": [
-        "Un cours à transcrire ? Je suis prêt.",
-        "Astuce : enregistre dès que le prof parle, je trie après.",
-        "Mochi a encore dormi sur le clavier.",
-        "Piou veut devenir développeur. Il a 3 jours.",
-        "Fusée s'entraîne pour le marathon. Depuis mars.",
-        "Céleste dit qu'il voit ta maison d'ici.",
-        "Roux prétend qu'il sait déjà tout le programme.",
-        "Gribouille a mangé une mouche. Encore.",
-        "Relis tes notes le soir même, tu les retiendras mieux.",
-        "Une pause de 5 min toutes les 25 min, c'est la méthode Pomodoro.",
-        "Les points importants sont dans « Points importants ». Logique.",
-        "Tu savais que je peux tourner la tête à 270° ?",
-        "Si un support manque, je le cherche tout seul sur le drive.",
-        "J'adore l'odeur des notes fraîchement rédigées.",
-        "Bois un verre d'eau, ton cerveau te dira merci.",
-        "On fait une ola ? Clique sur nous !",
-        "Hou hou… y'a quelqu'un ?",
-        "Je compte les étoiles en t'attendant : 26.",
-        "Un hibou, ça dort le jour. Moi je bosse. Respecte.",
-        "Tes notes partent aussi sur Notion, dans la base « Notes de cours ».",
-        "Je suis à 98 % plume, 2 % café.",
-        "Les fiches de révision ne se font pas toutes seules… ah si, en fait.",
-        "Ferme les onglets inutiles, le rédacteur aime la RAM.",
+        t("Un cours à transcrire ? Je suis prêt."),
+        t("Astuce : enregistre dès que le prof parle, je trie après."),
+        t("Mochi a encore dormi sur le clavier."),
+        t("Piou veut devenir développeur. Il a 3 jours."),
+        t("Fusée s'entraîne pour le marathon. Depuis mars."),
+        t("Céleste dit qu'il voit ta maison d'ici."),
+        t("Roux prétend qu'il sait déjà tout le programme."),
+        t("Gribouille a mangé une mouche. Encore."),
+        t("Relis tes notes le soir même, tu les retiendras mieux."),
+        t("Une pause de 5 min toutes les 25 min, c'est la méthode Pomodoro."),
+        t("Les points importants sont dans « Points importants ». Logique."),
+        t("Tu savais que je peux tourner la tête à 270° ?"),
+        t("Si un support manque, je le cherche tout seul sur le drive."),
+        t("J'adore l'odeur des notes fraîchement rédigées."),
+        t("Bois un verre d'eau, ton cerveau te dira merci."),
+        t("On fait une ola ? Clique sur nous !"),
+        t("Hou hou… y'a quelqu'un ?"),
+        t("Je compte les étoiles en t'attendant : 26."),
+        t("Un hibou, ça dort le jour. Moi je bosse. Respecte."),
+        t("Tes notes partent aussi sur Notion, dans la base « Notes de cours »."),
+        t("Je suis à 98 % plume, 2 % café."),
+        t("Les fiches de révision ne se font pas toutes seules… ah si, en fait."),
+        t("Ferme les onglets inutiles, le rédacteur aime la RAM."),
     ],
-    "matin": ["Bien dormi ? Moi non, je suis un hibou.", "Café ? Thé ? Transcription ?",
-              "Premier cours de la journée, on y va doucement."],
-    "midi": ["C'est l'heure de manger, Gribouille a déjà commencé.", "Pause déj' ! Je garde les notes au chaud."],
-    "soir": ["Il se fait tard, c'est MON heure.", "Les lucioles sont sorties, la journée est finie.",
-             "Relis tes notes de la journée, 10 minutes suffisent."],
-    "nuit": ["Tu devrais dormir… moi je veille.", "Le sommeil aide à fixer ce que tu as appris aujourd'hui.",
+    "matin": [t("Bien dormi ? Moi non, je suis un hibou."), t("Café ? Thé ? Transcription ?"),
+              t("Premier cours de la journée, on y va doucement.")],
+    "midi": [t("C'est l'heure de manger, Gribouille a déjà commencé."), t("Pause déj' ! Je garde les notes au chaud.")],
+    "soir": [t("Il se fait tard, c'est MON heure."), t("Les lucioles sont sorties, la journée est finie."),
+             t("Relis tes notes de la journée, 10 minutes suffisent.")],
+    "nuit": [t("Tu devrais dormir… moi je veille."), t("Le sommeil aide à fixer ce que tu as appris aujourd'hui."),
              "Chut, Mochi dort."],
-    "vendredi": ["Vendredi ! Encore un effort.", "Bon week-end bientôt. Les notes seront là lundi."],
+    "vendredi": [t("Vendredi ! Encore un effort."), t("Bon week-end bientôt. Les notes seront là lundi.")],
     "ecoute": [
-        "Je note, je note…", "Ça a l'air important, ça.", "Hmm, intéressant.",
-        "Le prof parle vite, mais je suis plus rapide.", "Je repère les moments où il insiste.",
-        "J'ai les plumes qui frissonnent, c'est passionnant.", "Silence, je capte !",
-        "Céleste écoute aussi, d'en haut.",
+        t("Je note, je note…"), t("Ça a l'air important, ça."), t("Hmm, intéressant."),
+        t("Le prof parle vite, mais je suis plus rapide."), t("Je repère les moments où il insiste."),
+        t("J'ai les plumes qui frissonnent, c'est passionnant."), t("Silence, je capte !"),
+        t("Céleste écoute aussi, d'en haut."),
     ],
     "ecrit": [
-        "Je mets tout au propre.", "Un titre, une liste, un point important…",
-        "Je vérifie chaque phrase contre l'audio.", "Mochi, arrête de marcher sur le carnet !",
-        "Je souligne les définitions.", "Encore quelques pages…", "Roux me dicte, je recopie.",
-        "Je relie l'oral au support, page par page.", "Ça va faire de belles fiches.",
+        t("Je mets tout au propre."), t("Un titre, une liste, un point important…"),
+        t("Je vérifie chaque phrase contre l'audio."), t("Mochi, arrête de marcher sur le carnet !"),
+        t("Je souligne les définitions."), t("Encore quelques pages…"), t("Roux me dicte, je recopie."),
+        t("Je relie l'oral au support, page par page."), t("Ça va faire de belles fiches."),
     ],
 }
 
@@ -1003,7 +1004,7 @@ def _vie(self: Bande, w: int):
     if random.random() < 0.0015:
         self.filantes.append([random.uniform(w * 0.3, w), random.uniform(5, 40), 32])
         if self.etat == "repos" and random.random() < 0.4 and self.hibou.bulle_ttl <= 0:
-            self.hibou.dire("Une étoile filante ! Fais un vœu.", 3)
+            self.hibou.dire(t("Une étoile filante ! Fais un vœu."), 3)
 
     if t < self.prochain_evt:
         return
@@ -1022,8 +1023,8 @@ def _poursuite(self: Bande):
     self.chat.emote("!")
     for k in range(5):  # le chat bondit pour attraper l'oiseau
         self.plan.append((self.t + 60 + k * 45, lambda: self.chat.vsaut == 0 and setattr(self.chat, "vsaut", 7.5)))
-    self.plan.append((self.t + 270, lambda: self.chat.dire("Un jour, je l'aurai.", 2.5)))
-    self.oiseau.dire(random.choice(["Même pas peur !", "Trop lent !", "Cui-cui ♪"]), 2.5)
+    self.plan.append((self.t + 270, lambda: self.chat.dire(t("Un jour, je l'aurai."), 2.5)))
+    self.oiseau.dire(random.choice([t("Même pas peur !"), "Trop lent !", "Cui-cui ♪"]), 2.5)
 
 
 def _mouche(self: Bande):
@@ -1043,7 +1044,7 @@ def _mouche(self: Bande):
         bouche = (g.milieu + cote * 12, g._haut() + 5 * g.px)
         self.langue = (*bouche, m[0], m[1], 6)
         g.emote("♥")
-        g.dire(random.choice(["Miam !", "Croustillant.", "Protéines !"]), 2)
+        g.dire(random.choice(["Miam !", "Croustillant.", t("Protéines !")]), 2)
     self.plan.append((self.t + 55, gober))
 
 
@@ -1051,14 +1052,14 @@ def _file_indienne(self: Bande):
     self.poussin.suivre, self.poussin.suivre_dx, self.poussin.suivre_ttl = self.hibou, -70, 330
     self.renard.suivre, self.renard.suivre_dx, self.renard.suivre_ttl = self.poussin, -60, 330
     if self.hibou.bulle_ttl <= 0:
-        self.hibou.dire(random.choice(["Suivez-moi, on fait le tour !", "En file indienne, les petits !"]), 3)
+        self.hibou.dire(random.choice([t("Suivez-moi, on fait le tour !"), t("En file indienne, les petits !")]), 3)
     self.poussin.emote("♪")
 
 
 def _sprint(self: Bande):
     self.escargot.turbo = 70
-    self.escargot.dire("VROUUUM !", 2)
-    self.plan.append((self.t + 80, lambda: self.escargot.dire("… pfiou.", 2)))
+    self.escargot.dire(t("VROUUUM !"), 2)
+    self.plan.append((self.t + 80, lambda: self.escargot.dire(t("… pfiou."), 2)))
 
 
 def _papillon(self: Bande):
@@ -1072,7 +1073,7 @@ def _papillon(self: Bande):
 
 def _ola(self: Bande):
     if self.hibou.bulle_ttl <= 0:
-        self.hibou.dire("La ola !", 2.5)
+        self.hibou.dire(t("La ola !"), 2.5)
     rangs = sorted([p for p in self.tous if not isinstance(p, Oiseau)], key=lambda p: p.x)
     for i, p in enumerate(rangs):
         def saut(p=p):
@@ -1084,7 +1085,7 @@ def _ola(self: Bande):
 
 def _hou_hou(self: Bande):
     self.hibou.tourne = 32
-    self.hibou.dire("Hou hou !", 2)
+    self.hibou.dire(t("Hou hou !"), 2)
     self.hibou.emote("♪")
 
 
@@ -1144,119 +1145,119 @@ for _f in (_vie, _poursuite, _mouche, _file_indienne, _sprint, _papillon, _ola, 
 # --- Humour (assumé) ---------------------------------------------------------------
 
 REPLIQUES["repos"] += [
-    "J'ai vu ton historique de navigation. Je dis rien. Mais j'ai vu.",
-    "Tu procrastines ou tu « organises ta motivation » ?",
-    "Si tu me laisses seul trop longtemps, je lis tes mails.",
-    "Mochi a vomi une boule de poils sur le dossier SIBD. Je n'ai rien dit au prof.",
-    "Roux a tenté de draguer Céleste. Elle l'a laissé en vu.",
-    "Gribouille dit que la mouche était consentante.",
-    "Piou a demandé d'où viennent les œufs. Silence gêné général.",
-    "Fusée est en couple avec une feuille de salade. Ça avance… doucement.",
-    "Mon carnet contient tes notes et quelques ragots sur la classe.",
-    "Le Wi-Fi de l'école, c'est comme ma vie amoureuse : instable.",
-    "J'ai un doctorat en hululement. Non reconnu par l'État.",
-    "Tu as 47 onglets ouverts. Moi, j'ai 2 yeux. Fais le calcul.",
-    "La RAM, c'est comme les potes : t'en as jamais assez quand Qwen débarque.",
-    "8 Go de RAM en 2026. Respect, guerrier.",
-    "Si tu fermes la fenêtre, je hante ton OneDrive.",
-    "J'ai pas de bras mais je t'aurais bien mis une claque pour que tu révises.",
-    "Un jour, je ferai les partiels à ta place. Pas aujourd'hui.",
-    "Tu sens ça ? C'est l'odeur de la note éliminatoire.",
-    "Le café, c'est pour les faibles. Moi je carbure à la transcription.",
-    "Roux a écrit « SQL » sur sa main. Il ne sait pas pourquoi.",
-    "Piou croit qu'un pare-feu, c'est pour faire des barbecues.",
-    "Céleste a vu le prof garer sa voiture. Pas ouf, le créneau.",
-    "Mochi a renversé ton verre. Exprès. Il te regarde.",
-    "Quand tu bâilles, je compte. T'en es à 14.",
-    "Une révision par jour éloigne le rattrapage pour toujours.",
-    "Gribouille a mangé le support du prof. C'était du PDF, c'est indigeste.",
-    "Je ne suis pas en retard, je suis en mode asynchrone.",
-    "Je suis pas chauve, c'est mon chapeau qui me rend mystérieux.",
-    "Clique sur Fusée. Il adore. Enfin, je crois. Il répond dans 3 jours.",
-    "Si t'as une bonne note, je prends 50 %. C'est le contrat.",
-    "Un hibou qui prend des notes. Darwin aurait pas vu venir.",
-    "Ton bureau est rangé ? Ton bureau Windows, je parle. Non. Évidemment.",
-    "Je juge en silence. Enfin, en bulle.",
-    "Céleste a fait caca sur l'antenne Wi-Fi. Ça explique des choses.",
-    "Roux et Mochi se disputent le radiateur. Comme d'hab.",
-    "Ça fait 10 minutes que tu me regardes. Ça va, je suis beau ?",
+    t("J'ai vu ton historique de navigation. Je dis rien. Mais j'ai vu."),
+    t("Tu procrastines ou tu « organises ta motivation » ?"),
+    t("Si tu me laisses seul trop longtemps, je lis tes mails."),
+    t("Mochi a vomi une boule de poils sur le dossier SIBD. Je n'ai rien dit au prof."),
+    t("Roux a tenté de draguer Céleste. Elle l'a laissé en vu."),
+    t("Gribouille dit que la mouche était consentante."),
+    t("Piou a demandé d'où viennent les œufs. Silence gêné général."),
+    t("Fusée est en couple avec une feuille de salade. Ça avance… doucement."),
+    t("Mon carnet contient tes notes et quelques ragots sur la classe."),
+    t("Le Wi-Fi de l'école, c'est comme ma vie amoureuse : instable."),
+    t("J'ai un doctorat en hululement. Non reconnu par l'État."),
+    t("Tu as 47 onglets ouverts. Moi, j'ai 2 yeux. Fais le calcul."),
+    t("La RAM, c'est comme les potes : t'en as jamais assez quand Qwen débarque."),
+    t("8 Go de RAM en 2026. Respect, guerrier."),
+    t("Si tu fermes la fenêtre, je hante ton OneDrive."),
+    t("J'ai pas de bras mais je t'aurais bien mis une claque pour que tu révises."),
+    t("Un jour, je ferai les partiels à ta place. Pas aujourd'hui."),
+    t("Tu sens ça ? C'est l'odeur de la note éliminatoire."),
+    t("Le café, c'est pour les faibles. Moi je carbure à la transcription."),
+    t("Roux a écrit « SQL » sur sa main. Il ne sait pas pourquoi."),
+    t("Piou croit qu'un pare-feu, c'est pour faire des barbecues."),
+    t("Céleste a vu le prof garer sa voiture. Pas ouf, le créneau."),
+    t("Mochi a renversé ton verre. Exprès. Il te regarde."),
+    t("Quand tu bâilles, je compte. T'en es à 14."),
+    t("Une révision par jour éloigne le rattrapage pour toujours."),
+    t("Gribouille a mangé le support du prof. C'était du PDF, c'est indigeste."),
+    t("Je ne suis pas en retard, je suis en mode asynchrone."),
+    t("Je suis pas chauve, c'est mon chapeau qui me rend mystérieux."),
+    t("Clique sur Fusée. Il adore. Enfin, je crois. Il répond dans 3 jours."),
+    t("Si t'as une bonne note, je prends 50 %. C'est le contrat."),
+    t("Un hibou qui prend des notes. Darwin aurait pas vu venir."),
+    t("Ton bureau est rangé ? Ton bureau Windows, je parle. Non. Évidemment."),
+    t("Je juge en silence. Enfin, en bulle."),
+    t("Céleste a fait caca sur l'antenne Wi-Fi. Ça explique des choses."),
+    t("Roux et Mochi se disputent le radiateur. Comme d'hab."),
+    t("Ça fait 10 minutes que tu me regardes. Ça va, je suis beau ?"),
 ]
 REPLIQUES["matin"] += [
-    "T'as la tête d'un fichier corrompu ce matin.",
-    "8 h du mat, même Mochi refuse de se lever.",
-    "Le premier qui parle avant le café se fait gober par Gribouille.",
+    t("T'as la tête d'un fichier corrompu ce matin."),
+    t("8 h du mat, même Mochi refuse de se lever."),
+    t("Le premier qui parle avant le café se fait gober par Gribouille."),
 ]
 REPLIQUES["midi"] += [
     "Kebab ou sandwich triangle triste ? Choisis bien.",
-    "Fusée a commandé à manger. Livraison prévue jeudi.",
+    t("Fusée a commandé à manger. Livraison prévue jeudi."),
 ]
 REPLIQUES["soir"] += [
-    "Encore là ? T'as pas de vie, ou t'as juste des partiels ?",
-    "Le soir, je deviens philosophe. Ou fatigué. C'est pareil.",
+    t("Encore là ? T'as pas de vie, ou t'as juste des partiels ?"),
+    t("Le soir, je deviens philosophe. Ou fatigué. C'est pareil."),
     "Netflix t'appelle. Moi aussi. Choisis-moi.",
 ]
 REPLIQUES["nuit"] += [
-    "3 h du mat. Soit tu révises, soit tu regardes des vidéos de chats. Mochi est vexé.",
-    "La nuit, c'est mon heure. Toi, c'est celle de dormir. Ouste.",
-    "Si tu lis ça à 2 h du matin, je préviens ta mère.",
+    t("3 h du mat. Soit tu révises, soit tu regardes des vidéos de chats. Mochi est vexé."),
+    t("La nuit, c'est mon heure. Toi, c'est celle de dormir. Ouste."),
+    t("Si tu lis ça à 2 h du matin, je préviens ta mère."),
 ]
 REPLIQUES["vendredi"] += [
-    "Vendredi : le cerveau est déjà en week-end, seul le corps est présent.",
-    "Ce soir, Roux sort en boîte. Il va encore danser comme un renard bourré.",
+    t("Vendredi : le cerveau est déjà en week-end, seul le corps est présent."),
+    t("Ce soir, Roux sort en boîte. Il va encore danser comme un renard bourré."),
 ]
 REPLIQUES["ecoute"] += [
-    "Il a dit « c'est simple ». C'est jamais simple.",
-    "Quelqu'un mâche bruyamment au fond. Je l'entends. Je le juge.",
-    "Si le prof dit « pour l'examen », je hurle intérieurement.",
-    "Le voisin ronfle. Je le transcris aussi ?",
-    "J'entends un téléphone vibrer. C'est pas le tien, hein ?",
-    "Le prof a dit « euh » 37 fois. Je compte, c'est mon hobby.",
-    "Concentre-toi, moi je fais le sale boulot.",
-    "Céleste s'est endormie. Le cours est si passionnant.",
-    "Si tu dors, je ne dirai rien. Promis. Enfin, peut-être à Notion.",
-    "Je capte même les messes basses du fond. Surtout elles.",
-    "Le prof parle à son PowerPoint comme à un vieil ami.",
-    "Encore une diapo avec 400 mots. Respire.",
+    t("Il a dit « c'est simple ». C'est jamais simple."),
+    t("Quelqu'un mâche bruyamment au fond. Je l'entends. Je le juge."),
+    t("Si le prof dit « pour l'examen », je hurle intérieurement."),
+    t("Le voisin ronfle. Je le transcris aussi ?"),
+    t("J'entends un téléphone vibrer. C'est pas le tien, hein ?"),
+    t("Le prof a dit « euh » 37 fois. Je compte, c'est mon hobby."),
+    t("Concentre-toi, moi je fais le sale boulot."),
+    t("Céleste s'est endormie. Le cours est si passionnant."),
+    t("Si tu dors, je ne dirai rien. Promis. Enfin, peut-être à Notion."),
+    t("Je capte même les messes basses du fond. Surtout elles."),
+    t("Le prof parle à son PowerPoint comme à un vieil ami."),
+    t("Encore une diapo avec 400 mots. Respire."),
 ]
 REPLIQUES["ecrit"] += [
-    "Je réécris ton cours en mieux. Le prof m'en voudra pas. Il saura pas.",
-    "Qwen rame. Je l'encourage avec des petits « hou » motivants.",
-    "Je fais une fiche si propre que tu vas pleurer.",
-    "Mochi s'est assis sur le clavier. Les notes contiennent « ffffffffff ».",
-    "Je supprime les blagues nulles du prof. Il n'en reste aucune.",
-    "Je résume deux heures de cours en dix lignes. Désolé pour le prof.",
-    "Ton PC chauffe. Je pourrais cuire un œuf. Piou, sors de là.",
-    "Patience, la rédaction c'est comme les pâtes : faut pas ouvrir la casserole.",
-    "J'enlève les « en fait » du prof. Ça fait gagner 40 minutes.",
+    t("Je réécris ton cours en mieux. Le prof m'en voudra pas. Il saura pas."),
+    t("Qwen rame. Je l'encourage avec des petits « hou » motivants."),
+    t("Je fais une fiche si propre que tu vas pleurer."),
+    t("Mochi s'est assis sur le clavier. Les notes contiennent « ffffffffff »."),
+    t("Je supprime les blagues nulles du prof. Il n'en reste aucune."),
+    t("Je résume deux heures de cours en dix lignes. Désolé pour le prof."),
+    t("Ton PC chauffe. Je pourrais cuire un œuf. Piou, sors de là."),
+    t("Patience, la rédaction c'est comme les pâtes : faut pas ouvrir la casserole."),
+    t("J'enlève les « en fait » du prof. Ça fait gagner 40 minutes."),
 ]
 REPLIQUES["fini"] = [
-    "Notes prêtes. Tu peux faire semblant d'avoir suivi.",
-    "Et voilà ! Maintenant faut les relire, hein. Pas juste les admirer.",
-    "Livré. Pourboire accepté en souris (Gribouille préfère les mouches).",
-    "C'est prêt. J'ai même mis des titres, je suis trop bon.",
+    t("Notes prêtes. Tu peux faire semblant d'avoir suivi."),
+    t("Et voilà ! Maintenant faut les relire, hein. Pas juste les admirer."),
+    t("Livré. Pourboire accepté en souris (Gribouille préfère les mouches)."),
+    t("C'est prêt. J'ai même mis des titres, je suis trop bon."),
 ]
 
 Hibou.cris += [
-    "Arrête de me tripoter, on n'a pas gardé les hiboux ensemble.",
-    "Encore un clic et j'appelle la SPA.",
-    "Oui c'est moi la star, les autres sont figurants.",
-    "Tu me cliques dessus au lieu de réviser. Classique.",
-    "Ça fait du bien. Un peu plus à gauche.",
-    "Je suis un hibou, pas un bouton.",
-    "Attention, je mords. Non je mens, j'ai un bec.",
-    "Bas les pattes, j'ai un rendez-vous avec Qwen.",
+    t("Arrête de me tripoter, on n'a pas gardé les hiboux ensemble."),
+    t("Encore un clic et j'appelle la SPA."),
+    t("Oui c'est moi la star, les autres sont figurants."),
+    t("Tu me cliques dessus au lieu de réviser. Classique."),
+    t("Ça fait du bien. Un peu plus à gauche."),
+    t("Je suis un hibou, pas un bouton."),
+    t("Attention, je mords. Non je mens, j'ai un bec."),
+    t("Bas les pattes, j'ai un rendez-vous avec Qwen."),
 ]
-Chat.cris += ["Caresse-moi. Non, pas comme ça. Dégage.", "Je t'ignore, c'est mon métier.",
-              "Donne des croquettes ou j'efface tes notes.", "Mrrrr… le radiateur est à moi."]
-Renard.cris += ["Je suis le plus malin de la bande. Et le plus beau.", "Tu veux mes notes ? 5 € la page.",
-                "J'ai copié sur Piou. Erreur fatale.", "Ce soir je sors, ne m'attends pas."]
-Poussin.cris += ["Je suis petit mais j'ai le bac !", "Piou ! (traduction : t'es nul en SQL)",
-                 "C'est quoi un œuf ? Personne ne veut me répondre…"]
-Grenouille.cris += ["Croâ. (j'ai faim)", "Un bisou ? Je suis peut-être un prince.",
-                    "Les mouches, c'est mon régime protéiné.", "Ribbit. Ça veut dire « révise »."]
-Escargot.cris += ["Laisse-moi, je suis en pleine accélération.", "J'arrive pour le cours de lundi. L'année prochaine.",
-                  "Ma coquille est un loft. Tout équipé."]
-Oiseau.cris += ["Je vois ton écran d'en haut. Révise.", "Je chie où je veux, je suis libre.",
-                "Cui-cui ! (ça veut dire « t'as raté un truc »)"]
+Chat.cris += [t("Caresse-moi. Non, pas comme ça. Dégage."), t("Je t'ignore, c'est mon métier."),
+              t("Donne des croquettes ou j'efface tes notes."), t("Mrrrr… le radiateur est à moi.")]
+Renard.cris += [t("Je suis le plus malin de la bande. Et le plus beau."), t("Tu veux mes notes ? 5 € la page."),
+                t("J'ai copié sur Piou. Erreur fatale."), t("Ce soir je sors, ne m'attends pas.")]
+Poussin.cris += [t("Je suis petit mais j'ai le bac !"), t("Piou ! (traduction : t'es nul en SQL)"),
+                 t("C'est quoi un œuf ? Personne ne veut me répondre…")]
+Grenouille.cris += [t("Croâ. (j'ai faim)"), t("Un bisou ? Je suis peut-être un prince."),
+                    t("Les mouches, c'est mon régime protéiné."), t("Ribbit. Ça veut dire « révise ».")]
+Escargot.cris += [t("Laisse-moi, je suis en pleine accélération."), t("J'arrive pour le cours de lundi. L'année prochaine."),
+                  t("Ma coquille est un loft. Tout équipé.")]
+Oiseau.cris += [t("Je vois ton écran d'en haut. Révise."), t("Je chie où je veux, je suis libre."),
+                t("Cui-cui ! (ça veut dire « t'as raté un truc »)")]
 
 

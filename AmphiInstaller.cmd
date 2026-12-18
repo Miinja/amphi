@@ -2,7 +2,7 @@
 @echo off
 setlocal
 set "AMPHI_INSTALLEUR=%~f0"
-title Installation d'Amphi
+title Amphi
 powershell -NoProfile -ExecutionPolicy Bypass -Command "Invoke-Expression ([IO.File]::ReadAllText($env:AMPHI_INSTALLEUR, [Text.Encoding]::UTF8))"
 echo.
 pause
@@ -28,6 +28,10 @@ $pythonExe = Join-Path $env:LOCALAPPDATA "Programs\Python\Python313\python.exe"
 $ollamaUrl = "https://ollama.com/download/OllamaSetup.exe"
 $ollamaExe = Join-Path $env:LOCALAPPDATA "Programs\Ollama\ollama.exe"
 
+# Messages en français si Windows est en français, sinon en anglais
+$fr = (Get-UICulture).Name -like "fr*"
+function M($francais, $anglais) { if ($fr) { $francais } else { $anglais } }
+
 function Write-Etape($t) { Write-Host "`n> $t" -ForegroundColor Cyan }
 
 function Update-Chemin {
@@ -36,17 +40,17 @@ function Update-Chemin {
 
 function Get-Fichier($url, $nom) {
     $fichier = Join-Path $env:TEMP ([IO.Path]::GetFileName($url))
-    Write-Host "Téléchargement de $nom..."
+    Write-Host (M "Téléchargement de $nom..." "Downloading $nom...")
     Invoke-WebRequest $url -OutFile $fichier -UseBasicParsing
     return $fichier
 }
 
 function Install-Depuis($url, $nom, $arguments) {
     $fichier = Get-Fichier $url $nom
-    Write-Host "Installation de $nom (une fenêtre peut s'ouvrir, laisse faire)..."
+    Write-Host (M "Installation de $nom (une fenêtre peut s'ouvrir, laisse faire)..." "Installing $nom (a window may open, let it run)...")
     $p = Start-Process $fichier -ArgumentList $arguments -Wait -PassThru
     Remove-Item $fichier -ErrorAction SilentlyContinue
-    if ($p.ExitCode) { throw "L'installation de $nom a échoué (code $($p.ExitCode))." }
+    if ($p.ExitCode) { throw (M "L'installation de $nom a échoué (code $($p.ExitCode))." "Installing $nom failed (code $($p.ExitCode)).") }
     Update-Chemin
 }
 
@@ -76,7 +80,7 @@ function Get-Ollama {
 }
 
 try {
-    Write-Host "Installation d'Amphi. Compte 15 à 45 minutes selon ta connexion (environ 12 Go à télécharger)."
+    Write-Host (M "Installation d'Amphi. Compte 15 à 45 minutes selon ta connexion (environ 12 Go à télécharger)." "Installing Amphi. Allow 15 to 45 minutes depending on your connection (about 12 GB to download).")
 
     # 1. Amphi lui-même
     $ici = Split-Path -Parent $env:AMPHI_INSTALLEUR
@@ -86,7 +90,7 @@ try {
     else {
         Write-Etape "Amphi"
         $app = Join-Path ([Environment]::GetFolderPath("MyDocuments")) "Amphi"
-        $zip = Get-Fichier $archive "la dernière version d'Amphi"
+        $zip = Get-Fichier $archive (M "la dernière version d'Amphi" "the latest version of Amphi")
         $tmp = Join-Path $env:TEMP "amphi-maj"
         Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
         Expand-Archive $zip $tmp -Force
@@ -94,7 +98,7 @@ try {
         # remplace le code ; tes notes (cours), config.local.yaml et reglages.yaml ne sont pas dans l'archive
         Copy-Item (Join-Path $tmp "*") $app -Recurse -Force
         Remove-Item $zip, $tmp -Recurse -Force -ErrorAction SilentlyContinue
-        Write-Host "Amphi est dans $app"
+        Write-Host (M "Amphi est dans $app" "Amphi is in $app")
     }
 
     # 2. Python et les bibliothèques
@@ -104,23 +108,23 @@ try {
         if (-not $c) {
             Install-Depuis $pythonUrl "Python 3.13" "/quiet InstallAllUsers=0 PrependPath=1 Include_launcher=1 Include_tcltk=1 Include_pip=1"
             $c = Get-Python
-            if (-not $c) { throw "Python vient d'être installé mais ne répond pas : redémarre le PC et relance l'installateur." }
+            if (-not $c) { throw (M "Python vient d'être installé mais ne répond pas : redémarre le PC et relance l'installateur." "Python was just installed but does not respond: restart your PC and run the installer again.") }
         }
         & $c[0] @($c | Select-Object -Skip 1) -m venv $venv
-        if ($LASTEXITCODE) { throw "Création de l'environnement Python impossible." }
+        if ($LASTEXITCODE) { throw (M "Création de l'environnement Python impossible." "Could not create the Python environment.") }
     }
-    Write-Etape "Bibliothèques"
+    Write-Etape (M "Bibliothèques" "Libraries")
     & $py -m pip install --quiet --upgrade pip
     & $py -m pip install --quiet -r (Join-Path $app "requirements.txt")
-    if ($LASTEXITCODE) { throw "L'installation des bibliothèques a échoué. Vérifie ta connexion et relance." }
+    if ($LASTEXITCODE) { throw (M "L'installation des bibliothèques a échoué. Vérifie ta connexion et relance." "Installing the libraries failed. Check your connection and try again.") }
 
     # 3. Ollama et le modèle de rédaction
-    Write-Etape "Ollama et le modèle $modele"
+    Write-Etape (M "Ollama et le modèle $modele" "Ollama and the $modele model")
     $ollama = Get-Ollama
     if (-not $ollama) {
         Install-Depuis $ollamaUrl "Ollama" "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES"
         $ollama = Get-Ollama
-        if (-not $ollama) { throw "Ollama vient d'être installé mais reste introuvable : redémarre le PC et relance l'installateur." }
+        if (-not $ollama) { throw (M "Ollama vient d'être installé mais reste introuvable : redémarre le PC et relance l'installateur." "Ollama was just installed but can't be found: restart your PC and run the installer again.") }
     }
     $ErrorActionPreference = "Continue"
     & $ollama list *> $null
@@ -135,10 +139,10 @@ try {
     & $ollama pull $modele
     $code = $LASTEXITCODE
     $ErrorActionPreference = "Stop"
-    if ($code) { throw "Téléchargement du modèle impossible. Ouvre Ollama, puis relance l'installateur." }
+    if ($code) { throw (M "Téléchargement du modèle impossible. Ouvre Ollama, puis relance l'installateur." "Could not download the model. Open Ollama, then run the installer again.") }
 
     # 4. Réglages et raccourci
-    Write-Etape "Réglages et raccourci"
+    Write-Etape (M "Réglages et raccourci" "Settings and shortcut")
     $local = Join-Path $app "config.local.yaml"
     $nouveau = -not (Test-Path $local)
     if ($nouveau) { Copy-Item (Join-Path $app "config.local.exemple.yaml") $local }
@@ -149,10 +153,9 @@ try {
     $r.IconLocation = Join-Path $app "amphi.ico"
     $r.Save()
 
-    Write-Host "`nC'est prêt : lance Amphi depuis le Bureau." -ForegroundColor Green
+    Write-Host (M "`nC'est prêt : lance Amphi depuis le Bureau." "`nAll set: start Amphi from your desktop.") -ForegroundColor Green
     if ($nouveau) {
-        Write-Host "Avant, mets tes matières dans le fichier qui s'ouvre, puis enregistre-le."
-        Start-Process notepad.exe "`"$local`""
+        Write-Host (M "Ouvre ⚙ Paramètres → Matières pour ajouter tes cours." "Open ⚙ Settings → Subjects to add your classes.")
     }
 }
 catch {
