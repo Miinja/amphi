@@ -20,7 +20,7 @@ jobs:
     name: Publier la release
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Fichiers de la release
         run: |
           mkdir dist
