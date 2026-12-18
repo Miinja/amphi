@@ -16,14 +16,16 @@ L'enregistrement et la rédaction restent sur ton PC : pas d'abonnement, pas de 
 
 ## Installer
 
-1. Télécharge le projet : bouton vert **Code** → **Download ZIP**, puis décompresse-le dans un dossier
-   que tu gardes (par exemple `Documents\Amphi`).
-2. Double-clique sur **Installer.cmd**. Il télécharge et installe tout seul ce qui manque : Python, Ollama,
-   le modèle de rédaction et les bibliothèques. Pas besoin d'être administrateur. Compte 15 à 45 minutes.
-   Si Windows affiche un avertissement : **Informations complémentaires** → **Exécuter quand même**.
-3. Un fichier s'ouvre à la fin : remplace les matières d'exemple par les tiennes et enregistre.
+1. Télécharge **[AmphiInstaller.cmd](https://github.com/Miinja/amphi/releases/latest/download/AmphiInstaller.cmd)**
+   (dernière version, aussi dans [Releases](https://github.com/Miinja/amphi/releases/latest)).
+2. Double-clique dessus. Si Windows affiche « Windows a protégé votre ordinateur » :
+   **Informations complémentaires** → **Exécuter quand même**.
+3. Il installe tout seul ce qui manque : Amphi (dans `Documents\Amphi`), Python, Ollama, le modèle de
+   rédaction et les bibliothèques. Pas besoin d'être administrateur. Compte 15 à 45 minutes.
+4. Un fichier s'ouvre à la fin : remplace les matières d'exemple par les tiennes et enregistre.
 
-Le raccourci **Amphi** est maintenant sur ton Bureau.
+Le raccourci **Amphi** est maintenant sur ton Bureau. Pour mettre Amphi à jour, relance
+`AmphiInstaller.cmd` : tes notes et tes réglages sont gardés.
 
 ## Utiliser
 
@@ -34,7 +36,7 @@ Le raccourci **Amphi** est maintenant sur ton Bureau.
 - **Le prof a déposé son support après le cours ?** Clique sur **Support…** à côté de la séance : les notes
   sont refaites avec.
 
-Les notes sont rangées dans le dossier `cours`, par matière et par date. Au premier cours, Amphi télécharge
+Les notes sont rangées dans `Documents\Amphi\cours`, par matière et par date. Au premier cours, Amphi télécharge
 aussi le modèle de transcription : lance-le une première fois avec une bonne connexion.
 
 Demande l'accord du prof avant d'enregistrer. Et relis tes notes : la transcription se trompe parfois,

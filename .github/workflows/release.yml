@@ -1,0 +1,44 @@
+# Pousser un tag vX.Y.Z publie une release avec :
+#   - AmphiInstaller.cmd : l'installateur, le seul fichier que les étudiants téléchargent ;
+#   - Amphi.zip : le code, que l'installateur va chercher.
+#
+#   git tag v1.0.0 && git push origin v1.0.0
+#
+# Le nom Amphi.zip est fixe : l'installateur télécharge toujours
+# .../releases/latest/download/Amphi.zip
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publier la release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fichiers de la release
+        run: |
+          mkdir dist
+          # le code seul : sans .github ni l'installateur (il est publié à part)
+          git archive --format=zip -o dist/Amphi.zip HEAD -- . ':!.github' ':!AmphiInstaller.cmd'
+          cp AmphiInstaller.cmd dist/
+          ls -l dist
+      - name: Créer la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # Relancer le workflow sur un tag déjà publié remplace ses fichiers.
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" dist/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Amphi $TAG" \
+              --generate-notes
+          fi
