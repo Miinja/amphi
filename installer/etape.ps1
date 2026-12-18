@@ -13,7 +13,8 @@ param(
     [string]$Journal = "$env:TEMP\amphi-installation.log",
     [string]$Modele = "gemma4:e2b",
     [string]$Venv = "$env:LOCALAPPDATA\Programs\Amphi\venv",
-    [string]$Notes = ""
+    [string]$Notes = "",
+    [string]$Documents = ""
 )
 $ErrorActionPreference = "Stop"
 $env:PYTHONUTF8 = "1"                           # journal lisible, même avec des accents dans le chemin
@@ -61,10 +62,26 @@ function Get-Ollama {
     return $null
 }
 
+function Install-Programme([string]$exe, [string]$options) {
+    # N'attend que l'installateur : « Start-Process -Wait » attend aussi ce qu'il lance, et Ollama s'ouvre
+    # à la fin de son installation et reste ouvert (l'installation restait bloquée là)
+    $p = Start-Process $exe -ArgumentList $options -PassThru
+    $null = $p.Handle   # sans ça, ExitCode reste vide
+    $p.WaitForExit()
+    Update-Chemin
+    return $p.ExitCode
+}
+
+function Test-Serveur {
+    # pas « ollama list » : il lancerait lui-même Ollama, qui garderait la sortie ouverte
+    try { $null = Invoke-WebRequest "http://127.0.0.1:11434/api/version" -UseBasicParsing -TimeoutSec 3; return $true }
+    catch { return $false }
+}
+
 function Invoke-Journal([string]$exe, [string[]]$arguments) {
     # sortie du programme dans le journal ; renvoie son code de sortie
     $ErrorActionPreference = "Continue"
-    & $exe @arguments 2>&1 | ForEach-Object { "$_" } | Add-Content -Path $Journal -Encoding UTF8
+    & $exe @arguments 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -notmatch "\d+%" } | Add-Content -Path $Journal -Encoding UTF8
     $code = $LASTEXITCODE
     $ErrorActionPreference = "Stop"
     return $code
@@ -83,16 +100,14 @@ try {
         "python" {
             if (Get-Python) { exit 0 }
             Write-Journal "installation de Python"
-            $p = Start-Process $Fichier -ArgumentList "/quiet InstallAllUsers=0 PrependPath=0 Include_launcher=0 Include_tcltk=1 Include_pip=1" -Wait -PassThru
-            Update-Chemin
-            if ($p.ExitCode -or -not (Get-Python)) { Write-Journal "échec (code $($p.ExitCode))"; exit 1 }
+            $code = Install-Programme $Fichier "/quiet InstallAllUsers=0 PrependPath=0 Include_launcher=0 Include_tcltk=1 Include_pip=1"
+            if ($code -or -not (Get-Python)) { Write-Journal "échec (code $code)"; exit 1 }
         }
         "ollama" {
             if (Get-Ollama) { exit 0 }
             Write-Journal "installation d'Ollama"
-            $p = Start-Process $Fichier -ArgumentList "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES" -Wait -PassThru
-            Update-Chemin
-            if ($p.ExitCode -or -not (Get-Ollama)) { Write-Journal "échec (code $($p.ExitCode))"; exit 1 }
+            $code = Install-Programme $Fichier "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES"
+            if ($code -or -not (Get-Ollama)) { Write-Journal "échec (code $code)"; exit 1 }
         }
         "venv" {
             $py = Join-Path $venv "Scripts\python.exe"
@@ -108,20 +123,25 @@ try {
         "modele" {
             $ollama = Get-Ollama
             if (-not $ollama) { Write-Journal "Ollama introuvable"; exit 1 }
-            if (Invoke-Journal $ollama @("list")) {   # le serveur d'Ollama doit tourner pour télécharger
+            for ($i = 0; $i -lt 10 -and -not (Test-Serveur); $i++) { Start-Sleep -Seconds 1 }
+            if (-not (Test-Serveur)) {   # le serveur d'Ollama doit tourner pour télécharger
+                Write-Journal "démarrage d'Ollama"
                 Start-Process $ollama -ArgumentList "serve" -WindowStyle Hidden
-                for ($i = 0; $i -lt 30; $i++) {
-                    Start-Sleep -Seconds 1
-                    if (-not (Invoke-Journal $ollama @("list"))) { break }
-                }
+                for ($i = 0; $i -lt 30 -and -not (Test-Serveur); $i++) { Start-Sleep -Seconds 1 }
             }
-            if (Invoke-Journal $ollama @("pull", $Modele)) { exit 1 }
+            # coupure de réseau : un nouvel essai reprend le téléchargement là où il en était
+            for ($i = 1; Invoke-Journal $ollama @("pull", $Modele); $i++) {
+                if ($i -ge 3) { exit 1 }
+                Write-Journal "téléchargement interrompu, nouvel essai"
+                Start-Sleep -Seconds 5
+            }
         }
         "reglages" {
             $local = Join-Path $App "config.local.yaml"
             if (Test-Path $local) { exit 0 }
             $texte = [IO.File]::ReadAllText((Join-Path $App "config.local.exemple.yaml"), [Text.Encoding]::UTF8)
             $texte += "`r`n# Où ranger les notes`r`noutput_root: '" + $Notes.Replace("'", "''") + "'`r`n"
+            if ($Documents) { $texte += "`r`n# Où chercher les dossiers des matières`r`nracines: ['" + $Documents.Replace("'", "''") + "']`r`n" }
             # UTF-8 sans BOM : lu tel quel par Amphi, même avec des accents dans le chemin
             [IO.File]::WriteAllText($local, $texte, (New-Object Text.UTF8Encoding $false))
         }

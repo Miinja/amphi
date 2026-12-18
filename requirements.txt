@@ -11,3 +11,4 @@ sounddevice   # enregistrement micro
 pillow
 onnx-asr[hub]>=0.12   # transcription Parakeet (moteur rapide)
 text2num   # nombres en chiffres pour Parakeet
+msvc-runtime; sys_platform == "win32"   # msvcp140.dll, absente d'un Windows neuf

@@ -56,7 +56,9 @@ class Ollama:
     def _demarrer(self):
         if self._en_ligne():
             return
-        exe = shutil.which("ollama")
+        # juste après l'installation, Ollama n'est pas encore dans le PATH d'Amphi
+        ici = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Ollama" / "ollama.exe"
+        exe = shutil.which("ollama") or (str(ici) if ici.exists() else None)
         if not exe:
             raise SystemExit("Ollama n'est pas installé ou pas dans le PATH.")
         print("Démarrage d'Ollama…")

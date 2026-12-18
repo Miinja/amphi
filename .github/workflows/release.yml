@@ -40,10 +40,10 @@ jobs:
           retention-days: 7
 
   test:
-    name: Essai sur un PC neuf (Python trop recent, pas d'Ollama)
+    name: Essai sur un PC neuf (Python trop recent, ni Ollama ni Visual C++)
     needs: [installer]
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/setup-python@v6
         id: py
@@ -67,11 +67,20 @@ jobs:
           # reste d'une installation ratee : un environnement deja cree avec Python 3.15
           & "$py\python.exe" -m venv "$env:LOCALAPPDATA\Programs\Amphi\venv"
           & "$env:LOCALAPPDATA\Programs\Amphi\venv\Scripts\python.exe" --version
+      - name: Retirer Visual C++ (absent d'un Windows neuf)
+        shell: powershell
+        run: |
+          Get-ChildItem "$env:SystemRoot\System32\msvcp140*.dll", "$env:SystemRoot\System32\vcomp140.dll" | ForEach-Object {
+            takeown /f $_.FullName | Out-Null
+            icacls $_.FullName /grant "${env:USERNAME}:F" | Out-Null
+            Rename-Item $_.FullName "$($_.Name).retire"
+          }
+          if (Test-Path "$env:SystemRoot\System32\msvcp140.dll") { Write-Host "msvcp140.dll toujours la"; exit 1 }
       - name: Installer
         shell: powershell
         run: |
           $p = Start-Process dist\AmphiSetup.exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=$env:RUNNER_TEMP\setup.log" -PassThru
-          if (-not $p.WaitForExit(50 * 60 * 1000)) { Write-Host "toujours en cours apres 50 min" }
+          if (-not $p.WaitForExit(30 * 60 * 1000)) { Write-Host "toujours en cours apres 30 min"; exit 1 }
           Write-Host "code $($p.ExitCode)"
       - name: Journaux
         if: always()
@@ -84,7 +93,9 @@ jobs:
         run: |
           $app = "$env:LOCALAPPDATA\Programs\Amphi"
           Set-Location $app
-          & "$app\venv\Scripts\python.exe" -c "import sys, onnxruntime, faster_whisper, onnx_asr, av, pymupdf, sounddevice, text_to_num, tkinterdnd2, notes_cours.fenetre; print(sys.version); assert sys.version_info[:2] <= (3, 14)"
+          & "$app\venv\Scripts\python.exe" -c "import sys, notes_cours, onnxruntime, faster_whisper, onnx_asr, av, pymupdf, sounddevice, text_to_num, tkinterdnd2, notes_cours.fenetre; print(sys.version); assert sys.version_info[:2] <= (3, 14)"
+          if ($LASTEXITCODE) { exit 1 }
+          & "$app\venv\Scripts\python.exe" -X utf8 -c "from notes_cours.config import Config; from notes_cours.llm import Ollama; c = Config(); print(c.output_root, c.racines); o = Ollama(c.ollama); o.verifier(); print(o.chat('Reponds en un mot.', 'Capitale de la France ?'))"
           if ($LASTEXITCODE) { exit 1 }
           $modeles = & "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe" list | Out-String
           Write-Host $modeles

@@ -42,6 +42,8 @@ SolidCompression=yes
 LicenseFile=..\LICENSE
 ShowLanguageDialog=auto
 CloseApplications=yes
+; Amphi ouvert bloquerait la mise à jour de ses bibliothèques : demande de le fermer
+AppMutex=AmphiOuvert
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -53,7 +55,7 @@ english.PreparationDetail=This can take 10 to 30 minutes depending on your conne
 english.EtapePython=Installing Python…
 english.EtapeOllama=Installing Ollama…
 english.EtapeVenv=Installing the transcription libraries…
-english.EtapeModele=Downloading the writing model (about 4 GB)…
+english.EtapeModele=Downloading the writing model (about 5 GB)…
 english.EtapeReglages=Creating your settings…
 english.Echec=Something went wrong while %1.%n%nAmphi is installed, but may not work yet. Run the installer again, or open an issue on GitHub with this log:%n%2
 english.ActionPython=installing Python
@@ -62,12 +64,13 @@ english.ActionVenv=installing the libraries
 english.ActionModele=downloading the writing model
 english.Telechargement=Downloading Python and Ollama…
 english.Lancer=Start Amphi
+english.Place=Amphi needs about 15 GB of free disk space (Ollama and the writing model), but only %1 GB are available.%n%nContinue anyway?
 french.Preparation=Préparation d'Amphi
 french.PreparationDetail=Ça peut prendre 10 à 30 minutes selon ta connexion. Tu peux faire autre chose en attendant.
 french.EtapePython=Installation de Python…
 french.EtapeOllama=Installation d'Ollama…
 french.EtapeVenv=Installation des bibliothèques de transcription…
-french.EtapeModele=Téléchargement du modèle de rédaction (environ 4 Go)…
+french.EtapeModele=Téléchargement du modèle de rédaction (environ 5 Go)…
 french.EtapeReglages=Création de tes réglages…
 french.Echec=Un problème est survenu pendant %1.%n%nAmphi est installé, mais risque de ne pas encore fonctionner. Relance l'installateur, ou ouvre une issue sur GitHub avec ce journal :%n%2
 french.ActionPython=l'installation de Python
@@ -76,6 +79,7 @@ french.ActionVenv=l'installation des bibliothèques
 french.ActionModele=le téléchargement du modèle de rédaction
 french.Telechargement=Téléchargement de Python et d'Ollama…
 french.Lancer=Lancer Amphi
+french.Place=Amphi a besoin d'environ 15 Go libres sur le disque (Ollama et le modèle de rédaction), mais il n'en reste que %1.%n%nContinuer quand même ?
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
@@ -97,7 +101,7 @@ Name: "{autoprograms}\Amphi"; Filename: "{app}\venv\Scripts\pythonw.exe"; Parame
 Name: "{autodesktop}\Amphi"; Filename: "{app}\venv\Scripts\pythonw.exe"; Parameters: "-m notes_cours.fenetre"; WorkingDir: "{app}"; IconFilename: "{app}\amphi.ico"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\venv\Scripts\pythonw.exe"; Parameters: "-m notes_cours.fenetre"; WorkingDir: "{app}"; Description: "{cm:Lancer}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\venv\Scripts\pythonw.exe"; Parameters: "-m notes_cours.fenetre"; WorkingDir: "{app}"; Description: "{cm:Lancer}"; Flags: nowait postinstall skipifsilent; Check: Reussi
 
 [UninstallDelete]
 ; l'environnement Python et le cache ; tes réglages (config.local.yaml, reglages.yaml) et tes notes
@@ -110,6 +114,13 @@ Type: files; Name: "{app}\installation.log"
 var
   Telechargement: TDownloadWizardPage;
   Manque: Integer;  { 1 = Python manque, 2 = Ollama manque (additionnés) }
+  Echoue: Boolean;
+
+{ « Lancer Amphi » n'est proposé que si tout s'est bien installé }
+function Reussi: Boolean;
+begin
+  Result := not Echoue;
+end;
 
 function Etape(const Nom, Options: String): Boolean;
 var
@@ -130,6 +141,7 @@ end;
 function NextButtonClick(CurPageID: Integer): Boolean;
 var
   Code: Integer;
+  Libre, Total: Int64;
 begin
   Result := True;
   if CurPageID <> wpReady then
@@ -143,6 +155,13 @@ begin
   Manque := Code;
   if Manque = 0 then
     exit;
+  if ((Manque and 2) <> 0) and GetSpaceOnDisk64(ExpandConstant('{localappdata}'), Libre, Total) and
+     (Libre div 1000000000 < 15) then
+    if SuppressibleMsgBox(FmtMessage(CustomMessage('Place'), [IntToStr(Libre div 1000000000)]),
+        mbConfirmation, MB_YESNO, IDYES) <> IDYES then begin
+      Result := False;
+      exit;
+    end;
   Telechargement.Clear;
   if (Manque and 1) <> 0 then
     Telechargement.Add('{#PythonUrl}', 'python-setup.exe', '');
@@ -200,12 +219,13 @@ begin
     Progression.SetProgress(4, 5);
     Progression.SetText(CustomMessage('EtapeReglages'), '');
     { premiers réglages : matières d'exemple, notes rangées dans Documents\Amphi (écrits en UTF-8) }
-    Etape('reglages', '-Notes "' + ExpandConstant('{userdocs}\Amphi') + '"');
+    Etape('reglages', '-Notes "' + ExpandConstant('{userdocs}\Amphi') + '" -Documents "' + ExpandConstant('{userdocs}') + '"');
     Progression.SetProgress(5, 5);
   finally
     Progression.Hide;
   end;
-  if Rate <> '' then
+  Echoue := Rate <> '';
+  if Echoue then
     SuppressibleMsgBox(FmtMessage(CustomMessage('Echec'), [Rate, ExpandConstant('{app}\installation.log')]),
       mbError, MB_OK, IDOK);
 end;

@@ -1858,6 +1858,10 @@ def main():
         ctypes.windll.shcore.SetProcessDpiAwareness(1)  # texte net sur écran haute résolution
     except Exception:
         pass
+    try:  # l'installateur voit qu'Amphi est ouvert (AppMutex dans installer/amphi.iss)
+        ctypes.windll.kernel32.CreateMutexW(None, False, "AmphiOuvert")
+    except Exception:
+        pass
     app = Amphi(sys.argv[1:])
     app.mainloop()
 
