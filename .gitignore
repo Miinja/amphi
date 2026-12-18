@@ -18,3 +18,6 @@ config.local.yaml
 
 # Choix faits dans les Paramètres d'Amphi
 reglages.yaml
+
+# Installateur construit
+installer/out/

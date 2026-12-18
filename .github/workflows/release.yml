@@ -1,38 +1,62 @@
-# Pousser un tag vX.Y.Z publie une release avec :
-#   - AmphiInstaller.cmd : l'installateur, le seul fichier que les étudiants téléchargent ;
-#   - Amphi.zip : le code, que l'installateur va chercher.
+# Pousser un tag vX.Y.Z construit l'installateur Windows (AmphiSetup.exe, Inno Setup) et le publie
+# dans une release :
 #
-#   git tag v1.0.0 && git push origin v1.0.0
+#   git tag v1.2.0 && git push origin v1.2.0
 #
-# Le nom Amphi.zip est fixe : l'installateur télécharge toujours
-# .../releases/latest/download/Amphi.zip
+# Lancé à la main (Actions → Release → Run workflow), il construit seulement l'installateur,
+# téléchargeable dans les artefacts du run, pour le tester.
 name: Release
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
-    name: Publier la release
-    runs-on: ubuntu-latest
+  installer:
+    name: Installateur Windows
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Fichiers de la release
+      - name: Inno Setup
+        shell: powershell
         run: |
-          mkdir dist
-          # le code seul : sans .github ni l'installateur (il est publié à part)
-          git archive --format=zip -o dist/Amphi.zip HEAD -- . ':!.github' ':!AmphiInstaller.cmd'
-          cp AmphiInstaller.cmd dist/
-          ls -l dist
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+      - name: Construire AmphiSetup.exe
+        shell: powershell
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart("v") } else { "0.0.0-dev" }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$version" installer\amphi.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-Item installer\out\AmphiSetup.exe | Format-List Name, Length
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installer
+          path: installer/out/AmphiSetup.exe
+          retention-days: 7
+
+  release:
+    name: Publier la release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [installer]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: installer
+          path: dist
       - name: Créer la release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
+          ls -l dist
           # Relancer le workflow sur un tag déjà publié remplace ses fichiers.
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber

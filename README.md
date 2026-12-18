@@ -38,13 +38,13 @@ definitions, the teacher's examples, what they insisted on, and review questions
 
 ## Install
 
-1. Download **[AmphiInstaller.cmd](https://github.com/Miinja/amphi/releases/latest/download/AmphiInstaller.cmd)** from the [latest release](https://github.com/Miinja/amphi/releases/latest).
-2. Double-click it. If Windows shows *“Windows protected your PC”*, click **More info → Run anyway**.
-3. Wait 15–45 minutes. The installer downloads Amphi into `Documents\Amphi` and adds what's missing:
-   Python, [Ollama](https://ollama.com), the writing model and the transcription libraries.
-   No administrator rights needed.
+1. Download **[AmphiSetup.exe](https://github.com/Miinja/amphi/releases/latest/download/AmphiSetup.exe)** from the [latest release](https://github.com/Miinja/amphi/releases/latest).
+2. Run it. If Windows shows *“Windows protected your PC”*, click **More info → Run anyway** (the installer isn't code-signed yet).
+3. Follow the wizard. It adds what's missing: Python, [Ollama](https://ollama.com), the writing model and the
+   transcription libraries (15–45 minutes depending on your connection). No administrator rights needed.
 
-An **Amphi** shortcut appears on your desktop. To update, run `AmphiInstaller.cmd` again: your notes and settings are kept.
+Amphi is in the Start menu (and on your desktop if you ticked the box). To update, run the new
+`AmphiSetup.exe`: your notes and settings are kept. To remove it: **Settings → Apps → Installed apps → Amphi**.
 
 ## Usage
 
@@ -52,7 +52,7 @@ An **Amphi** shortcut appears on your desktop. To update, run `AmphiInstaller.cm
 2. In class, click **Listen to the class**. When it ends, click **Stop and write the notes**.
 3. Already have a recording? Drop the audio file in the window, check the subject, class language and slides, then click **Start**.
 
-Notes are saved in `Documents\Amphi\cours\<subject>\<date>\notes.md`, in the language of the class.
+Notes are saved in `Documents\Amphi\<subject>\<date>\notes.md`, in the language of the class.
 If the teacher posts the slides later, click **Slides…** next to the class to redo the notes with them.
 
 > Ask your teacher before recording a class, and proofread your notes: automatic transcription makes mistakes.

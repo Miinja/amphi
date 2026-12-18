@@ -38,13 +38,13 @@ exemples du prof, ce sur quoi il a insisté et des questions pour réviser.
 
 ## Installer
 
-1. Télécharge **[AmphiInstaller.cmd](https://github.com/Miinja/amphi/releases/latest/download/AmphiInstaller.cmd)** depuis la [dernière version](https://github.com/Miinja/amphi/releases/latest).
-2. Double-clique dessus. Si Windows affiche « Windows a protégé votre ordinateur » : **Informations complémentaires → Exécuter quand même**.
-3. Compte 15 à 45 minutes. L'installateur télécharge Amphi dans `Documents\Amphi` et ajoute ce qui manque :
-   Python, [Ollama](https://ollama.com), le modèle de rédaction et les bibliothèques de transcription.
-   Pas besoin d'être administrateur.
+1. Télécharge **[AmphiSetup.exe](https://github.com/Miinja/amphi/releases/latest/download/AmphiSetup.exe)** depuis la [dernière version](https://github.com/Miinja/amphi/releases/latest).
+2. Lance-le. Si Windows affiche « Windows a protégé votre ordinateur » : **Informations complémentaires → Exécuter quand même** (l'installateur n'est pas encore signé).
+3. Suis l'assistant. Il ajoute ce qui manque : Python, [Ollama](https://ollama.com), le modèle de rédaction et les
+   bibliothèques de transcription (15 à 45 minutes selon ta connexion). Pas besoin d'être administrateur.
 
-Le raccourci **Amphi** apparaît sur ton Bureau. Pour mettre à jour, relance `AmphiInstaller.cmd` : tes notes et tes réglages sont gardés.
+Amphi est dans le menu Démarrer (et sur le Bureau si tu as coché la case). Pour mettre à jour, lance le nouvel
+`AmphiSetup.exe` : tes notes et tes réglages sont gardés. Pour le retirer : **Paramètres → Applications → Applications installées → Amphi**.
 
 ## Utiliser
 
@@ -52,7 +52,7 @@ Le raccourci **Amphi** apparaît sur ton Bureau. Pour mettre à jour, relance `A
 2. En cours, clique sur **Écouter le cours**. À la fin, clique sur **Arrêter et faire les notes**.
 3. Tu as déjà un enregistrement ? Glisse le fichier audio dans la fenêtre, vérifie la matière, la langue du cours et le support, puis clique sur **Lancer**.
 
-Les notes sont rangées dans `Documents\Amphi\cours\<matière>\<date>\notes.md`, dans la langue du cours.
+Les notes sont rangées dans `Documents\Amphi\<matière>\<date>\notes.md`, dans la langue du cours.
 Si le prof dépose son support après le cours, clique sur **Support…** à côté de la séance pour refaire les notes avec.
 
 > Demande l'accord du prof avant d'enregistrer, et relis tes notes : la transcription automatique se trompe parfois.

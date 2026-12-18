@@ -1,3 +1,4 @@
 # Fichiers Windows : fins de ligne Windows, même dans la release construite sous Linux
 *.cmd text eol=crlf
 *.ps1 text eol=crlf
+*.iss text eol=crlf
