@@ -16,6 +16,9 @@ param(
     [string]$Notes = ""
 )
 $ErrorActionPreference = "Stop"
+$env:PYTHONUTF8 = "1"                           # journal lisible, même avec des accents dans le chemin
+try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch {}
+$env:PYTHON_MANAGER_AUTOMATIC_INSTALL = "false"  # « py -3.13 » ne doit rien installer tout seul
 $venv = $Venv
 $pythonExe = Join-Path $env:LOCALAPPDATA "Programs\Python\Python313\python.exe"
 $ollamaExe = Join-Path $env:LOCALAPPDATA "Programs\Ollama\ollama.exe"
@@ -29,19 +32,26 @@ function Update-Chemin {
 function Test-Python($exe, $avant) {
     # Le faux « python » du Microsoft Store ne répond pas : on vérifie qu'il marche vraiment (avec tkinter)
     $ErrorActionPreference = "Continue"
-    $v = & $exe @avant -c "import sys, tkinter; print(sys.version_info >= (3, 10))" 2>$null
+    # Trop récent = refusé : les bibliothèques (onnxruntime, av) n'existent pas encore pour Python 3.15
+    $v = & $exe @avant -c "import sys, sysconfig, tkinter; print((3, 10) <= sys.version_info[:2] <= (3, 14) and sysconfig.get_platform() == 'win-amd64')" 2>$null
     $ErrorActionPreference = "Stop"
     return "$v".Trim() -eq "True"
 }
 
 function Get-Python {
     if ((Test-Path $pythonExe) -and (Test-Python $pythonExe @())) { return , @($pythonExe) }
-    foreach ($c in @(@("py", "-3"), @("python"))) {
+    foreach ($c in @(@("py", "-3.13"), @("py", "-3.14"), @("py", "-3.12"), @("py", "-3.11"), @("py", "-3.10"), @("python"))) {
         if ((Get-Command $c[0] -ErrorAction SilentlyContinue) -and (Test-Python $c[0] @($c | Select-Object -Skip 1))) {
             return , $c
         }
     }
     return $null
+}
+
+function Test-Venv {
+    # un environnement créé avec un Python trop récent (ou désinstallé depuis) est à refaire
+    $py = Join-Path $venv "Scripts\python.exe"
+    return (Test-Path $py) -and (Test-Python $py @())
 }
 
 function Get-Ollama {
@@ -54,7 +64,7 @@ function Get-Ollama {
 function Invoke-Journal([string]$exe, [string[]]$arguments) {
     # sortie du programme dans le journal ; renvoie son code de sortie
     $ErrorActionPreference = "Continue"
-    & $exe @arguments *>> $Journal
+    & $exe @arguments 2>&1 | ForEach-Object { "$_" } | Add-Content -Path $Journal -Encoding UTF8
     $code = $LASTEXITCODE
     $ErrorActionPreference = "Stop"
     return $code
@@ -65,7 +75,7 @@ try {
     switch ($Etape) {
         "verifier" {
             $code = 0
-            if (-not (Test-Path (Join-Path $venv "Scripts\python.exe")) -and -not (Get-Python)) { $code += 1 }
+            if (-not (Test-Venv) -and -not (Get-Python)) { $code += 1 }
             if (-not (Get-Ollama)) { $code += 2 }
             Write-Journal "à installer : $code"
             exit $code
@@ -73,7 +83,7 @@ try {
         "python" {
             if (Get-Python) { exit 0 }
             Write-Journal "installation de Python"
-            $p = Start-Process $Fichier -ArgumentList "/quiet InstallAllUsers=0 PrependPath=1 Include_launcher=1 Include_tcltk=1 Include_pip=1" -Wait -PassThru
+            $p = Start-Process $Fichier -ArgumentList "/quiet InstallAllUsers=0 PrependPath=0 Include_launcher=0 Include_tcltk=1 Include_pip=1" -Wait -PassThru
             Update-Chemin
             if ($p.ExitCode -or -not (Get-Python)) { Write-Journal "échec (code $($p.ExitCode))"; exit 1 }
         }
@@ -86,10 +96,11 @@ try {
         }
         "venv" {
             $py = Join-Path $venv "Scripts\python.exe"
-            if (-not (Test-Path $py)) {
+            if (-not (Test-Venv)) {
                 $c = Get-Python
-                if (-not $c) { Write-Journal "Python introuvable"; exit 1 }
-                if (Invoke-Journal $c[0] (@($c | Select-Object -Skip 1) + @("-m", "venv", $venv))) { exit 1 }
+                if (-not $c) { Write-Journal "Python 3.10 à 3.14 introuvable"; exit 1 }
+                Write-Journal "environnement créé avec $c"
+                if (Invoke-Journal $c[0] (@($c | Select-Object -Skip 1) + @("-m", "venv", "--clear", $venv))) { exit 1 }
             }
             Invoke-Journal $py @("-m", "pip", "install", "--upgrade", "pip") | Out-Null
             if (Invoke-Journal $py @("-m", "pip", "install", "-r", (Join-Path $App "requirements.txt"))) { exit 1 }
