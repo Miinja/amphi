@@ -18,7 +18,8 @@ L'enregistrement et la rédaction restent sur ton PC : pas d'abonnement, pas de 
 
 1. Télécharge le projet : bouton vert **Code** → **Download ZIP**, puis décompresse-le dans un dossier
    que tu gardes (par exemple `Documents\Amphi`).
-2. Double-clique sur **Installer.cmd**. Il installe ce qui manque (Python, Ollama et le modèle de rédaction).
+2. Double-clique sur **Installer.cmd**. Il télécharge et installe tout seul ce qui manque : Python, Ollama,
+   le modèle de rédaction et les bibliothèques. Pas besoin d'être administrateur. Compte 15 à 45 minutes.
    Si Windows affiche un avertissement : **Informations complémentaires** → **Exécuter quand même**.
 3. Un fichier s'ouvre à la fin : remplace les matières d'exemple par les tiennes et enregistre.
 
@@ -60,3 +61,7 @@ le lien de ton emploi du temps et ta clé Notion.
 - **Autre chose** : ouvre une [issue](../../issues) avec le message d'erreur.
 
 Le fonctionnement complet et les commandes sont dans [docs/details.md](docs/details.md).
+
+## Licence
+
+[MIT](LICENSE) : tu peux utiliser, modifier et partager Amphi librement, en gardant la mention de licence.
